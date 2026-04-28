@@ -30,6 +30,10 @@ public class Spending {
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "subcategory_id")
+    private SubCategory subCategory;
+
     private LocalDate date;
 
     private String description;
