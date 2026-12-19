@@ -34,6 +34,7 @@ services:
       - prometheus  # ← Prometheus должен быть готов к приёму метрик
 
   graylog:
+    profiles: ["graylog"]  # Отключён по умолчанию; запуск: docker compose --profile graylog up -d
     image: graylog/graylog:5.2
     container_name: graylog
     restart: always
@@ -58,6 +59,7 @@ services:
       - spending-tracker-network
 
   mongo:
+    profiles: ["graylog"]  # Отключён по умолчанию; запуск: docker compose --profile graylog up -d
     image: mongo:6
     container_name: graylog-mongo
     restart: always
@@ -65,6 +67,7 @@ services:
       - spending-tracker-network
 
   opensearch:
+    profiles: ["graylog"]  # Отключён по умолчанию; запуск: docker compose --profile graylog up -d
     image: opensearchproject/opensearch:2.11.0
     container_name: graylog-opensearch
     restart: always
