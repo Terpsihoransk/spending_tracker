@@ -61,7 +61,7 @@ Kotlin + Jetpack Compose + Room (SQLite) + Ktor + Koin
 
 ### Инфраструктура
 
-- `docker-compose.yml` — сервисы `app`, `graylog`, `mongo`, `opensearch`, `prometheus`, `grafana`.
+- `docker-compose.yml` — сервисы `app`, `prometheus`, `grafana`, `node-exporter`; `graylog`, `mongo`, `opensearch` включаются профилем `graylog` и по умолчанию отключены (`LOGSTASH_ENABLED=false`).
 - `Dockerfile` — сборка образа приложения (jar).
 - `prometheus.yml` — конфигурация сбора метрик (app, postgres/node exporters).
 - `.env` — переменные окружения (БД, порты, секреты Graylog).
@@ -157,6 +157,13 @@ docker-compose up -d --build
 
 ## Ключевые соглашения
 
+### Ветки, коммиты и pull request
+
+- Ветка создаётся от `master`; в имени после префикса указывается ID задачи из YouTrack (`idReadable`): `feature/SPT-12-...`, `fix/SPT-34-...`, `docs/SPT-40-...`, `chore/SPT-42-...`.
+- Заголовок PR: `<ID задачи> <название задачи из YouTrack>` без двоеточия после ID, например `SPT-2 Исправить падение при сохранении расхода`.
+- Коммиты: Conventional Commits на английском, повелительное наклонение, первая строка до 72 символов.
+- В PR добавляется ссылка на задачу YouTrack; после push проверь, что PR открыт.
+
 ### Паттерн Service Layer
 
 ```
@@ -181,7 +188,7 @@ Controller -> Service -> DataService -> Repository
 
 - Конфигурация Logback: `backend/src/main/resources/logback-spring.xml`.
 - HTTP-логирование — `filter/HttpLoggingFilter`: генерация `correlation_id`, заголовок `X-Correlation-Id`, тела запросов/ответов только на DEBUG (обрезка до 500 символов).
-- Логи отправляются в Graylog через GELF/UDP (`logback-gelf`) в структурированном JSON (`logstash-logback-encoder`); sensitive-данные (`authorization`, `password`, `token`, JWT) маскируются энкодером.
+- Логи отправляются в Graylog через GELF/UDP (`logback-gelf`) в структурированном JSON (`logstash-logback-encoder`), если Graylog включён профилем `graylog`; по умолчанию в compose `LOGSTASH_ENABLED=false`. Sensitive-данные (`authorization`, `password`, `token`, JWT) маскируются энкодером.
 - Профили Logback: `default` — console + Graylog; `test` — только console (без Graylog).
 - Метрики — Actuator (`/actuator/prometheus`), сбор в Prometheus, визуализация в Grafana.
 - Подробности: [`documentation/history/graylog.md`](documentation/history/graylog.md).

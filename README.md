@@ -57,7 +57,7 @@ spending_tracker/
 │   └── rules/                  # Правила для AI-агентов (testing_rules.md)
 ├── documentation/              # Спецификация API, планы, история
 ├── .plans/                     # Текущие планы разработки
-├── docker-compose.yml          # app, Graylog, Mongo, OpenSearch, Prometheus, Grafana
+├── docker-compose.yml          # app, Prometheus, Grafana, node-exporter; Graylog/Mongo/OpenSearch — профиль graylog
 ├── Dockerfile
 ├── prometheus.yml              # Конфигурация сбора метрик
 └── pom.xml                     # Родительский Maven (модуль backend)
@@ -99,7 +99,7 @@ docker-compose up -d --build
 docker-compose down
 ```
 
-`docker-compose.yml` поднимает: `app`, `graylog`, `mongo`, `opensearch`, `prometheus`, `grafana`. Секреты и параметры подключения хранятся в `.env`.
+`docker-compose.yml` поднимает `app`, `prometheus`, `grafana` и `node-exporter`. `graylog`, `mongo` и `opensearch` включаются профилем `graylog` (`docker compose --profile graylog up -d`); по умолчанию они отключены и `LOGSTASH_ENABLED=false`. Секреты и параметры подключения хранятся в `.env`.
 
 ### Тесты
 
@@ -158,7 +158,7 @@ Swagger UI: `http://localhost:8081/swagger-ui/index.html`
 
 ## Логирование и мониторинг
 
-- **Graylog** — структурные JSON-логи через GELF/UDP. HTTP-запросы логируются фильтром `HttpLoggingFilter` с `correlation_id` и заголовком `X-Correlation-Id`. Sensitive-данные (`authorization`, `password`, `token`, JWT) маскируются на уровне энкодера. Подробности — [`documentation/history/graylog.md`](documentation/history/graylog.md).
+- **Graylog** — структурные JSON-логи через GELF/UDP (профиль `graylog`, по умолчанию отключён; `LOGSTASH_ENABLED=false`). HTTP-запросы логируются фильтром `HttpLoggingFilter` с `correlation_id` и заголовком `X-Correlation-Id`. Sensitive-данные (`authorization`, `password`, `token`, JWT) маскируются на уровне энкодера. Подробности — [`documentation/history/graylog.md`](documentation/history/graylog.md).
 - **Prometheus / Grafana** — метрики доступны по `/actuator/prometheus`, сбор настраивается в [`prometheus.yml`](prometheus.yml).
 - **Actuator** — эндпоинты `health`, `info`, `prometheus`, `metrics`.
 
@@ -169,6 +169,10 @@ Swagger UI: `http://localhost:8081/swagger-ui/index.html`
 | `400` | Bad Request — ошибки валидации входных данных |
 | `404` | Not Found — ресурс не найден |
 | `409` | Conflict — дублирование имени или нарушение ограничений (категория/подкатегория используется) |
+
+## Разработка
+
+Ветки создаются от `master` с ID задачи YouTrack в имени: `feature/SPT-12-...`, `fix/SPT-34-...`, `docs/SPT-40-...`. Заголовок pull request — `<ID задачи> <название задачи из YouTrack>` без двоеточия после ID, например `SPT-2 Исправить падение при сохранении расхода`. Коммиты — Conventional Commits на английском. Подробнее — в [`AGENTS.md`](AGENTS.md).
 
 ## Документация
 
