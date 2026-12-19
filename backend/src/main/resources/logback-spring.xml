@@ -43,17 +43,21 @@
         <neverBlock>true</neverBlock>
     </appender>
 
+    <!--
+        Graylog/GELF логирование временно отключено: Graylog и OpenSearch выведены
+        из стека (профиль graylog в docker-compose.yml). Appender'ы оставлены выше
+        для быстрого возврата: достаточно вернуть appender-ref ref="ASYNC_GRAYLOG"
+        в логгер HTTP и root.
+    -->
     <springProfile name="default">
-        <!-- HTTP логгер - в консоль и в Graylog -->
+        <!-- HTTP логгер - только в консоль -->
         <logger name="HTTP" level="INFO" additivity="false">
             <appender-ref ref="CONSOLE"/>
-            <appender-ref ref="ASYNC_GRAYLOG"/>
         </logger>
 
-        <!-- Root логгер -->
+        <!-- Root логгер - только в консоль -->
         <root level="INFO">
             <appender-ref ref="CONSOLE"/>
-            <appender-ref ref="ASYNC_GRAYLOG"/>
         </root>
         <logger name="spending.tracker.backend.filter" level="OFF"/>
         <logger name="spending.tracker.backend.config.EmailAuthenticationFilter" level="WARN"/>
