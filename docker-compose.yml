@@ -17,7 +17,7 @@ services:
       - SERVER_ADDRESS=0.0.0.0
       - GRAYLOG_HOST=graylog
       - GRAYLOG_PORT=${GRAYLOG_PORT}
-      - LOGSTASH_ENABLED=true
+      - LOGSTASH_ENABLED=false  # Graylog/GELF отключён; см. backend/src/main/resources/logback-spring.xml
     working_dir: /app
     command: java -jar /app.jar
     healthcheck:
