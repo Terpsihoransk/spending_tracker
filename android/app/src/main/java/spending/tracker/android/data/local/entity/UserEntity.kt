@@ -7,5 +7,4 @@ import androidx.room.PrimaryKey
 data class UserEntity(
     @PrimaryKey val id: Long,
     val email: String,
-    val googleSheetsId: String?
 )
