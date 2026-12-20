@@ -18,19 +18,16 @@ import java.math.BigDecimal
 fun UserResponse.toDomain() = User(
     id = id,
     email = email,
-    googleSheetsId = googleSheetsId,
 )
 
 fun UserResponse.toEntity() = UserEntity(
     id = id,
     email = email,
-    googleSheetsId = googleSheetsId,
 )
 
 fun UserEntity.toDomain() = User(
     id = id,
     email = email,
-    googleSheetsId = googleSheetsId,
 )
 
 // ============ Spending ============
