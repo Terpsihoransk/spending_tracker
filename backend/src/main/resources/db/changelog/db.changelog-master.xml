@@ -9,5 +9,6 @@
     <include file="db/changelog/mvp1/V2__create_categories_table.xml"/>
     <include file="db/changelog/mvp1/V3__create_subcategories_table.xml"/>
     <include file="db/changelog/mvp1/V4__create_spendings_table.xml"/>
+    <include file="db/changelog/mvp1/V5__drop_google_sheets_id_column.xml"/>
 
 </databaseChangeLog>

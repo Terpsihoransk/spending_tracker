@@ -6,7 +6,7 @@
 
 ## Описание проекта
 
-**Spending Tracker** — приложение для учёта личных расходов с синхронизацией в Google Sheets.
+**Spending Tracker** — приложение для учёта личных расходов.
 
 - **Версия**: v0.0.1
 - **Стадия**: MVP1
@@ -19,7 +19,6 @@
 ```mermaid
 graph TD
     Android[Android App<br/>Kotlin + Jetpack Compose] -->|REST API| Backend[Backend<br/>Java 25 + Spring Boot 4.0.4]
-    Backend -->|Google Sheets API| GoogleSheets[Google Sheets]
     Backend -->|GELF/UDP| Graylog[Graylog]
     Backend -->|/actuator/prometheus| Prometheus[Prometheus] --> Grafana[Grafana]
 ```
@@ -85,7 +84,6 @@ erDiagram
     USER {
         Long id PK
         String email UK
-        String googleSheetsId
     }
     CATEGORY {
         Long id PK
@@ -141,7 +139,6 @@ erDiagram
 | Actuator + Micrometer Prometheus | — |
 | logstash-logback-encoder | 9.0 |
 | logback-gelf | 6.1.2 |
-| google-api-client | 2.9.0 |
 | java-dotenv | 5.2.2 |
 
 ### Сборка и запуск
@@ -231,7 +228,6 @@ Controller -> Service -> DataService -> Repository
 | Глобальный | [`documentation/history/global_plan.md`](documentation/history/global_plan.md) | Общий план разработки |
 | Android | [`documentation/history/android_kotlin_plan.md`](documentation/history/android_kotlin_plan.md) | Создание Android-приложения |
 | Backend MVP | [`documentation/plan/mvp_plan_back.md`](documentation/plan/mvp_plan_back.md) | Планы релизов backend |
-| Google Sheets | [`documentation/plan/google_sheets_integration_plan.md`](documentation/plan/google_sheets_integration_plan.md) | Интеграция с Google Sheets |
 | Модуль меню | [`.plans/menu_module_plan.md`](.plans/menu_module_plan.md) | План модуля меню |
 | Текущие задачи | [`.plans/task.md`](.plans/task.md) | Текущие задачи |
 

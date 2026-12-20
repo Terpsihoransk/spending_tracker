@@ -24,7 +24,7 @@ public class SubCategoryControllerTest extends BaseSpringBootTest {
     @SneakyThrows
     @DisplayName("должен создать подкатегорию для пользователя")
     public void testCreateSubCategory() {
-        var user = testDataUtils.createUser("subcat-test@example.com", "sheet123");
+        var user = testDataUtils.createUser("subcat-test@example.com");
         var category = testDataUtils.createCategory(user, "Food");
 
         String subCategoryJson = "{\"categoryId\":" + category.getId() + ",\"name\":\"Groceries\"}";
@@ -42,7 +42,7 @@ public class SubCategoryControllerTest extends BaseSpringBootTest {
     @SneakyThrows
     @DisplayName("должен вернуть 409 Conflict при создании дубликата подкатегории")
     public void testCreateDuplicateSubCategory() {
-        var user = testDataUtils.createUser("subcat-dup@example.com", "sheet456");
+        var user = testDataUtils.createUser("subcat-dup@example.com");
         var category = testDataUtils.createCategory(user, "Food");
         testDataUtils.createSubCategory(user, category, "Groceries");
 
@@ -58,7 +58,7 @@ public class SubCategoryControllerTest extends BaseSpringBootTest {
     @SneakyThrows
     @DisplayName("должен вернуть все подкатегории категории")
     public void testGetAllSubCategoriesByCategory() {
-        var user = testDataUtils.createUser("subcat-list@example.com", "sheet789");
+        var user = testDataUtils.createUser("subcat-list@example.com");
         var category = testDataUtils.createCategory(user, "Food");
         testDataUtils.createSubCategory(user, category, "Groceries");
         testDataUtils.createSubCategory(user, category, "Restaurants");
@@ -74,7 +74,7 @@ public class SubCategoryControllerTest extends BaseSpringBootTest {
     @SneakyThrows
     @DisplayName("должен обновить подкатегорию пользователя")
     public void testUpdateSubCategory() {
-        var user = testDataUtils.createUser("subcat-update@example.com", "sheet111");
+        var user = testDataUtils.createUser("subcat-update@example.com");
         var category = testDataUtils.createCategory(user, "Food");
         var subCategory = testDataUtils.createSubCategory(user, category, "Groceries");
 
@@ -91,7 +91,7 @@ public class SubCategoryControllerTest extends BaseSpringBootTest {
     @SneakyThrows
     @DisplayName("должен удалить подкатегорию")
     public void testDeleteSubCategory() {
-        var user = testDataUtils.createUser("subcat-delete@example.com", "sheet222");
+        var user = testDataUtils.createUser("subcat-delete@example.com");
         var category = testDataUtils.createCategory(user, "Food");
         var subCategory = testDataUtils.createSubCategory(user, category, "Groceries");
 
@@ -104,7 +104,7 @@ public class SubCategoryControllerTest extends BaseSpringBootTest {
     @SneakyThrows
     @DisplayName("должен вернуть 409 Conflict при удалении подкатегории используемой в spending")
     public void testDeleteSubCategoryInUse() {
-        var user = testDataUtils.createUser("subcat-inuse@example.com", "sheet333");
+        var user = testDataUtils.createUser("subcat-inuse@example.com");
         var category = testDataUtils.createCategory(user, "Food");
         var subCategory = testDataUtils.createSubCategory(user, category, "Groceries");
         testDataUtils.createSpendingWithSubCategory(user, category, subCategory, new java.math.BigDecimal("50.00"), "Test spending");
@@ -118,8 +118,8 @@ public class SubCategoryControllerTest extends BaseSpringBootTest {
     @SneakyThrows
     @DisplayName("должен вернуть 404 Not Found при попытке доступа к чужой подкатегории")
     public void testAccessOtherUserSubCategory() {
-        var user1 = testDataUtils.createUser("subcat-user1@example.com", "sheet444");
-        var user2 = testDataUtils.createUser("subcat-user2@example.com", "sheet555");
+        var user1 = testDataUtils.createUser("subcat-user1@example.com");
+        var user2 = testDataUtils.createUser("subcat-user2@example.com");
         var category = testDataUtils.createCategory(user1, "Food");
         var subCategory = testDataUtils.createSubCategory(user1, category, "Groceries");
 
@@ -132,8 +132,8 @@ public class SubCategoryControllerTest extends BaseSpringBootTest {
     @SneakyThrows
     @DisplayName("должен вернуть 200 и пустой список для существующей категории другого пользователя")
     public void testGetSubCategoriesForExistingCategoryOfAnotherUser() {
-        var user1 = testDataUtils.createUser("subcat-owner@example.com", "sheet666");
-        testDataUtils.createUser("subcat-viewer@example.com", "sheet777");
+        var user1 = testDataUtils.createUser("subcat-owner@example.com");
+        testDataUtils.createUser("subcat-viewer@example.com");
         var category = testDataUtils.createCategory(user1, "Food");
 
         mockMvc.perform(get("/api/v1/subcategories")
@@ -147,7 +147,7 @@ public class SubCategoryControllerTest extends BaseSpringBootTest {
     @SneakyThrows
     @DisplayName("должен вернуть подкатегории с заполненным categoryName")
     public void testGetSubCategoriesMappingFields() {
-        var user = testDataUtils.createUser("subcat-fields@example.com", "sheet888");
+        var user = testDataUtils.createUser("subcat-fields@example.com");
         var category = testDataUtils.createCategory(user, "Food");
         testDataUtils.createSubCategory(user, category, "Groceries");
 
@@ -162,7 +162,7 @@ public class SubCategoryControllerTest extends BaseSpringBootTest {
     @SneakyThrows
     @DisplayName("должен вернуть 404 для несуществующей категории")
     public void testGetSubCategoriesForMissingCategory() {
-        testDataUtils.createUser("subcat-missing@example.com", "sheet999");
+        testDataUtils.createUser("subcat-missing@example.com");
 
         mockMvc.perform(get("/api/v1/subcategories")
                         .param("categoryId", "999999")

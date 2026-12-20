@@ -35,7 +35,7 @@ public class SpendingControllerTest extends BaseSpringBootTest {
     @SneakyThrows
     @DisplayName("должен создать трату с валидным email пользователя")
     public void testCreateSpending_withUserEmail() {
-        var user = testDataUtils.createUser("spending-test@example.com", "sheet123");
+        var user = testDataUtils.createUser("spending-test@example.com");
         var category = testDataUtils.createCategory(user, "Food");
         Long categoryId = category.getId();
 
@@ -54,7 +54,7 @@ public class SpendingControllerTest extends BaseSpringBootTest {
     @SneakyThrows
     @DisplayName("должен обновить трату пользователя")
     public void testUpdateSpending() {
-        var user = testDataUtils.createUser("update-test@example.com", "sheet123");
+        var user = testDataUtils.createUser("update-test@example.com");
         var category = testDataUtils.createCategory(user, "Food");
         var newCategory = testDataUtils.createCategory(user, "Transport");
         var spending = testDataUtils.createSpending(user, category, new BigDecimal("100.00"), "Initial");
@@ -77,7 +77,7 @@ public class SpendingControllerTest extends BaseSpringBootTest {
     @SneakyThrows
     @DisplayName("должен обновить трату с подкатегорией")
     public void testUpdateSpending_withSubCategory() {
-        var user = testDataUtils.createUser("update-subcategory@example.com", "sheet123");
+        var user = testDataUtils.createUser("update-subcategory@example.com");
         var category = testDataUtils.createCategory(user, "Я");
         var subCategory = testDataUtils.createSubCategory(user, category, "Уход");
         var spending = testDataUtils.createSpending(user, category, new BigDecimal("100.00"), "Initial");
@@ -99,7 +99,7 @@ public class SpendingControllerTest extends BaseSpringBootTest {
     @SneakyThrows
     @DisplayName("должен вернуть 404 при попытке обновить чужую трату")
     public void testUpdateSpending_anotherUser_notFound() {
-        var owner = testDataUtils.createUser("spending-owner@example.com", "sheet123");
+        var owner = testDataUtils.createUser("spending-owner@example.com");
         var category = testDataUtils.createCategory(owner, "Food");
         var spending = testDataUtils.createSpending(owner, category, new BigDecimal("100.00"), "Initial");
 
