@@ -1,6 +1,6 @@
 # Spending Tracker
 
-Приложение для учёта личных расходов с синхронизацией в Google Sheets.
+Приложение для учёта личных расходов.
 
 **Версия**: v0.0.1 (MVP1) — 01.01.2026
 
@@ -8,7 +8,7 @@
 
 ## О проекте
 
-**Spending Tracker** — приложение для фиксации личных расходов по категориям и подкатегориям, просмотра сводок и синхронизации данных с облаком. Backend предоставляет REST API поверх PostgreSQL, данные могут выгружаться в Google Sheets.
+**Spending Tracker** — приложение для фиксации личных расходов по категориям и подкатегориям, просмотра сводок и синхронизации данных с облаком. Backend предоставляет REST API поверх PostgreSQL.
 
 - **Backend** (`backend/`) — Java 25 + Spring Boot 4.0.4, REST API, Spring Security, PostgreSQL + Liquibase, логирование в Graylog, метрики Prometheus.
 - **Android** (отдельный репозиторий) — Kotlin, Jetpack Compose, Room, Ktor.
@@ -18,7 +18,6 @@
 ```mermaid
 graph TD
     Android[Android App<br/>Kotlin + Jetpack Compose] -->|REST API| Backend[Backend<br/>Java 25 + Spring Boot 4.0.4]
-    Backend -->|Google Sheets API| GoogleSheets[Google Sheets]
     Backend -->|GELF/UDP| Graylog[Graylog]
     Backend -->|/actuator/prometheus| Prometheus[Prometheus] --> Grafana[Grafana]
 ```
@@ -125,7 +124,6 @@ cd backend && mvn test
 | Actuator + Micrometer Prometheus | метрики |
 | logstash-logback-encoder | 9.0 (структурный JSON + маскирование) |
 | logback-gelf | 6.1.2 (GELF/UDP транспорт в Graylog) |
-| google-api-client | 2.9.0 |
 | java-dotenv | 5.2.2 |
 
 ## API Спецификация

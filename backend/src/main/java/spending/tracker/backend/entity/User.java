@@ -27,9 +27,6 @@ public class User {
     @Column(unique = true, nullable = false)
     private String email;
 
-    //todo @Column(unique = true, nullable = false)
-    private String googleSheetsId;
-
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private List<Category> categories = new ArrayList<>();
 

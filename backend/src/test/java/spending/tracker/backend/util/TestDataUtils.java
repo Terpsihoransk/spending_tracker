@@ -30,10 +30,9 @@ public class TestDataUtils {
         this.subCategoryRepository = subCategoryRepository;
     }
 
-    public User createUser(String email, String googleSheetsId) {
+    public User createUser(String email) {
         User user = new User();
         user.setEmail(email);
-        user.setGoogleSheetsId(googleSheetsId);
         return userRepository.save(user);
     }
 
