@@ -28,7 +28,7 @@
 | Модуль | Статус | GitHub                    |
 |--------|--------|---------------------------|
 | `backend` | ✅ Готов | https://github.com/Terpsihoransk/spending_tracker |
-| `android` | ✅ Готов | https://github.com/Terpsihoransk/spending-tracker-android |
+| `android` | ✅ Готов | https://github.com/Terpsihoransk/spending-tracker-android (подключён через `git subtree` в `spending_tracker/android/`) |
 
 ## Документация
 

@@ -18,7 +18,7 @@ graph TD
 | Модуль | Статус | Описание |
 |--------|--------|----------|
 | `backend/` | ✅ Готов | Java Spring Boot REST API |
-| `android/` | 📋 В разработке | Kotlin Android приложение |
+| `android/` | ✅ Готов (MVP2) | Kotlin Android приложение |
 
 ## Технологии
 
@@ -39,14 +39,14 @@ graph TD
 
 | Компонент | Версия |
 |-----------|-------|
-| Kotlin | 2.1.0 |
-| JVM | 25 |
-| AGP | 8.7.3 |
-| Gradle | 8.11.1 |
-| Jetpack Compose BOM | 2024.12.01 |
-| Room | 2.6.1 |
-| Koin | 4.0.0 |
-| Ktor Client | 3.0.2 |
+| Kotlin | 2.3.21 |
+| JDK | 17 |
+| Android SDK | 37 |
+| AGP | 9.2.0 |
+| Jetpack Compose BOM | 2026.04.01 |
+| Room | 2.8.4 |
+| Koin | 4.2.1 |
+| Ktor Client | 3.4.3 |
 
 ## Планы по модулям
 
