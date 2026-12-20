@@ -17,7 +17,7 @@ import spending.tracker.android.data.local.entity.UserEntity
         SubCategoryEntity::class,
         SpendingEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {

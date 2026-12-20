@@ -3,7 +3,7 @@
 Этот файл содержит контекст и правила для ИИ-агентов, работающих над проектом **Spending Tracker Android**.
 
 ## Обзор проекта
-- **Цель**: Android-приложение для учета расходов с синхронизацией через Backend в Google Sheets.
+- **Цель**: Android-приложение для учета расходов с синхронизацией через Backend.
 - **Архитектура**: Clean Architecture (Domain -> Data -> Presentation).
 - **Стек**: Kotlin 2.3.21, Jetpack Compose, Room, Ktor, Koin.
 
