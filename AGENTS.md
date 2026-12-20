@@ -55,9 +55,17 @@ Java 25 + Spring Boot 4.0.4, REST API, Spring Security, OAuth 2.0, JPA, PostgreS
 | SubCategory | `/api/v1/subcategories` | Подкатегории |
 | Spending | `/api/v1/spending` | Расходы |
 
-### Frontend (Android) — отдельный репозиторий
+### Frontend (Android) (`android/`)
 
-Kotlin + Jetpack Compose + Room (SQLite) + Ktor + Koin
+Kotlin + Jetpack Compose + Room (SQLite) + Ktor + Koin, Clean Architecture (Domain → Data → Presentation).
+Подключён в `android/` через `git subtree` из https://github.com/Terpsihoransk/spending-tracker-android (ветка `master`).
+Правила разработки Android — в [`android/AGENTS.md`](android/AGENTS.md).
+
+Синхронизация с исходным репозиторием:
+
+```bash
+git subtree pull --prefix=android https://github.com/Terpsihoransk/spending-tracker-android.git master
+```
 
 ### Инфраструктура
 
