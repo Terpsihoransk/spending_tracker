@@ -65,7 +65,7 @@ class DaoTest {
     @Test
     fun userDao_upsertAndObserve() = runTest {
         assertNull(userDao.observeCurrentUser().first())
-        val user = UserEntity(id = 1, email = "a@b.c", googleSheetsId = null)
+        val user = UserEntity(id = 1, email = "a@b.c")
         userDao.upsertUser(user)
         assertEquals(user, userDao.observeCurrentUser().first())
         assertEquals(user, userDao.getUserByEmail("a@b.c"))
@@ -74,8 +74,8 @@ class DaoTest {
 
     @Test
     fun userDao_replaceCurrentUser_keepsOnlyOneRow() = runTest {
-        userDao.upsertUser(UserEntity(1, "a@b.c", null))
-        userDao.replaceCurrentUser(UserEntity(2, "b@c.d", "sheet-id"))
+        userDao.upsertUser(UserEntity(1, "a@b.c"))
+        userDao.replaceCurrentUser(UserEntity(2, "b@c.d"))
         val current = userDao.observeCurrentUser().first()
         assertNotNull(current)
         assertEquals("b@c.d", current!!.email)
@@ -85,7 +85,7 @@ class DaoTest {
 
     @Test
     fun userDao_clearUsers_removesAll() = runTest {
-        userDao.upsertUser(UserEntity(1, "a@b.c", null))
+        userDao.upsertUser(UserEntity(1, "a@b.c"))
         userDao.clearUsers()
         assertNull(userDao.observeCurrentUser().first())
     }
@@ -241,7 +241,7 @@ class DaoTest {
         val email = "logout-test@x.y"
 
         // Раскладываем данные во все 4 таблицы
-        userDao.upsertUser(UserEntity(1, email, null))
+        userDao.upsertUser(UserEntity(1, email))
         categoryDao.upsertCategory(CategoryEntity(1, "Food", email))
         categoryDao.upsertSubCategory(SubCategoryEntity(10, "Pizza", 1))
         spendingDao.upsertSpending(

@@ -15,7 +15,6 @@ data class UserRequest(
 data class UserResponse(
     val id: Long,
     val email: String,
-    val googleSheetsId: String? = null,
 )
 
 // ============ Category ============

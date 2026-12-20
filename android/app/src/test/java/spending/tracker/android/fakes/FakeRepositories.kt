@@ -200,7 +200,7 @@ class FakeUserRepository : UserRepository {
     override suspend fun syncUser(email: String): Result<User> {
         syncCalls++
         failSyncWith?.let { return Result.failure(it) }
-        val user = User(id = 1L, email = email, googleSheetsId = null)
+        val user = User(id = 1L, email = email)
         current.value = user
         return Result.success(user)
     }
