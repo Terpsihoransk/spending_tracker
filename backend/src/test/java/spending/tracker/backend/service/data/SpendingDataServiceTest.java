@@ -40,7 +40,7 @@ public class SpendingDataServiceTest {
     @Test
     @DisplayName("findAllByUserId: subcategoryName заполнен, LazyInitializationException не выбрасывается")
     void findAllByUserId_mapsSubCategory_withoutLazyInitializationException() {
-        var user = testDataUtils.createUser("lazy-spending-list@example.com", "sheet-lazy-list");
+        var user = testDataUtils.createUser("lazy-spending-list@example.com");
         var category = testDataUtils.createCategory(user, "Food");
         var subCategory = testDataUtils.createSubCategory(user, category, "Restaurants");
         testDataUtils.createSpendingWithSubCategory(user, category, subCategory, new BigDecimal("99.90"), "Lunch");
@@ -57,7 +57,7 @@ public class SpendingDataServiceTest {
     @Test
     @DisplayName("findById: subcategoryName заполнен, LazyInitializationException не выбрасывается")
     void findById_mapsSubCategory_withoutLazyInitializationException() {
-        var user = testDataUtils.createUser("lazy-spending-by-id@example.com", "sheet-lazy-id");
+        var user = testDataUtils.createUser("lazy-spending-by-id@example.com");
         var category = testDataUtils.createCategory(user, "Auto");
         var subCategory = testDataUtils.createSubCategory(user, category, "Fuel");
         var spending = testDataUtils.createSpendingWithSubCategory(
@@ -73,7 +73,7 @@ public class SpendingDataServiceTest {
     @Test
     @DisplayName("updateSpending: возвращает модель с именами связей, LazyInitializationException не выбрасывается")
     void updateSpending_mapsAssociations_withoutLazyInitializationException() {
-        var user = testDataUtils.createUser("lazy-spending-update@example.com", "sheet-lazy-update");
+        var user = testDataUtils.createUser("lazy-spending-update@example.com");
         var category = testDataUtils.createCategory(user, "Я");
         var subCategory = testDataUtils.createSubCategory(user, category, "Уход");
         var spending = testDataUtils.createSpending(user, category, new BigDecimal("100.00"), "Initial");

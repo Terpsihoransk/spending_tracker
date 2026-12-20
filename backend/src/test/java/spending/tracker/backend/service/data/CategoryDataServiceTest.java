@@ -36,7 +36,7 @@ public class CategoryDataServiceTest {
     @Test
     @DisplayName("findAllByUserId: userEmail заполнен, LazyInitializationException не выбрасывается")
     void findAllByUserId_mapsUser_withoutLazyInitializationException() {
-        var user = testDataUtils.createUser("lazy-category-list@example.com", "sheet-cat-list");
+        var user = testDataUtils.createUser("lazy-category-list@example.com");
         testDataUtils.createCategory(user, "Groceries");
 
         var models = categoryDataService.findAllByUserId(user.getId());
@@ -49,7 +49,7 @@ public class CategoryDataServiceTest {
     @Test
     @DisplayName("findByIdAndUserId: userEmail заполнен, LazyInitializationException не выбрасывается")
     void findByIdAndUserId_mapsUser_withoutLazyInitializationException() {
-        var user = testDataUtils.createUser("lazy-category-by-id@example.com", "sheet-cat-id");
+        var user = testDataUtils.createUser("lazy-category-by-id@example.com");
         var category = testDataUtils.createCategory(user, "Entertainment");
 
         var model = categoryDataService.findByIdAndUserId(category.getId(), user.getId());

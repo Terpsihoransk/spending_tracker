@@ -22,7 +22,6 @@
         <lombok.version>1.18.44</lombok.version>
         <mapstruct.version>1.6.3</mapstruct.version>
         <dotenv.version>5.2.2</dotenv.version>
-        <google-api.version>2.9.0</google-api.version>
         <springdoc-openapi.version>3.0.3</springdoc-openapi.version>
         <liquibase.version>5.0.2</liquibase.version>
         <logstash-logback.version>9.0</logstash-logback.version>
@@ -49,11 +48,6 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-oauth2-client</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.google.api-client</groupId>
-            <artifactId>google-api-client</artifactId>
-            <version>${google-api.version}</version>
         </dependency>
         <dependency>
             <groupId>org.projectlombok</groupId>
