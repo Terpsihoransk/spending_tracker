@@ -11,7 +11,7 @@
 **Spending Tracker** — приложение для фиксации личных расходов по категориям и подкатегориям, просмотра сводок и синхронизации данных с облаком. Backend предоставляет REST API поверх PostgreSQL, данные могут выгружаться в Google Sheets.
 
 - **Backend** (`backend/`) — Java 25 + Spring Boot 4.0.4, REST API, Spring Security, PostgreSQL + Liquibase, логирование в Graylog, метрики Prometheus.
-- **Android** (отдельный репозиторий) — Kotlin, Jetpack Compose, Room, Ktor.
+- **Android** (`android/`) — Kotlin, Jetpack Compose, Room, Ktor, Koin.
 
 ## Архитектура
 
@@ -28,7 +28,7 @@ graph TD
 | Модуль | Статус | Репозиторий |
 |--------|--------|-------------|
 | `backend` | ✅ Готов | https://github.com/Terpsihoransk/spending_tracker |
-| `android` | ✅ Готов | https://github.com/Terpsihoransk/spending-tracker-android |
+| `android` | ✅ Готов | https://github.com/Terpsihoransk/spending-tracker-android (подключён через `git subtree` в `android/`) |
 
 ## Структура репозитория
 
@@ -53,6 +53,11 @@ spending_tracker/
 │       │   ├── logback-spring.xml
 │       │   └── db/changelog/   # Liquibase миграции
 │       └── test/               # H2, профиль test, TestDataUtils
+├── android/                    # Kotlin + Jetpack Compose (android-приложение)
+│   ├── app/                    # Код приложения (Room, Ktor, Koin)
+│   ├── documentation/          # Спецификация API и планы Android
+│   ├── gradle/                 # Wrapper и libs.versions.toml
+│   └── build.gradle.kts
 ├── .agents/
 │   └── rules/                  # Правила для AI-агентов (testing_rules.md)
 ├── documentation/              # Спецификация API, планы, история
