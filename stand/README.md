@@ -53,7 +53,7 @@ standctl gc
 - `stand-image` — на push в `master`/`workflow_dispatch` собирает `stand/Dockerfile` и пушит образ в GHCR `ghcr.io/<owner>/spending-tracker-stand:<sha>` и `:latest`;
 - `deploy-stand` — ручной `workflow_dispatch` с `deploy_stand=true`; выполняется на self-hosted runner с метками `linux`, `kate-server` (на kate-server его ещё нужно зарегистрировать), логинится в GHCR, вызывает `standctl up spending_tracker --image ...` и `standctl smoke spending_tracker`. Стенд остаётся живым с TTL 4 часа до `standctl gc`/`standctl down`.
 
-Пакет GHCR должен быть доступен runner-пользователю (или runner логинится через `docker/login-action` в job-е). Токены и пароли не хардкодятся в workflow и не выводятся в лог. Пока GitHub Actions в аккаунте могут быть заблокированы billing-лимитом — workflow всё равно валиден для запуска после снятия блокировки; локальная проверка YAML: `python3 -c 'import yaml; yaml.safe_load(open(".github/workflows/stand.yml"))'`.
+Пакет GHCR должен быть доступен runner-пользователю (или runner логинится через `docker/login-action` в job-е). Токены и пароли не хардкодятся в workflow и не выводятся в лог. Репозиторий публичный, поэтому self-hosted runner на kate-server без отдельного решения владельца не регистрируется: `deploy-stand` оставлен ручным (`workflow_dispatch`) и требует либо приватного/контролируемого runner-а, либо другого канала доставки; обычные `backend`/`android` идут на GitHub-hosted runner.
 
 ## Android-проверка через android-runner
 
