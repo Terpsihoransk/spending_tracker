@@ -10,7 +10,6 @@ import io.ktor.client.request.get
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -121,7 +120,7 @@ class EmailEntryViewModelTest {
         assertEquals("Сервер недоступен. Попробуйте позже.", viewModel.state.value.errorMessage)
     }
 
-    private fun httpError(status: HttpStatusCode): Throwable {
+    private suspend fun httpError(status: HttpStatusCode): Throwable {
         val client = HttpClient(MockEngine) {
             expectSuccess = true
             engine {
@@ -129,11 +128,9 @@ class EmailEntryViewModelTest {
             }
         }
         return try {
-            runBlocking {
-                runCatching { client.get("http://localhost/") }
-                    .exceptionOrNull()
-                    ?: error("Expected HTTP exception for status ${status.value}")
-            }
+            runCatching { client.get("http://localhost/") }
+                .exceptionOrNull()
+                ?: error("Expected HTTP exception for status ${status.value}")
         } finally {
             client.close()
         }
