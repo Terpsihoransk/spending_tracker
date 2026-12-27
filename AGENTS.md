@@ -186,7 +186,7 @@ Controller -> Service -> DataService -> Repository
 ### База данных и миграции
 
 - Продакшн-БД — PostgreSQL; параметры подключения берутся из переменных окружения (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`).
-- Миграции — Liquibase через `spring-boot-starter-liquibase`: автоконфигурация Spring Boot 4 запускает changelog при старте (`spring.liquibase.enabled: true` в `application.yml`), применённые changeset хранятся в таблице `DATABASECHANGELOG`.
+- Миграции — Liquibase через `spring-boot-starter-liquibase`: автоконфигурация Spring Boot 4 запускает changelog при старте (`spring.liquibase.enabled: true` в `application.yml`), применённые changeset хранятся в таблице `DATABASECHANGELOG`. В `backend/pom.xml` указан стартер, прямой зависимости `liquibase-core` нет: `liquibase-core` 5.0.2 приходит транзитивно через `spring-boot-liquibase` 4.0.4.
 - Changelog: `backend/src/main/resources/db/changelog/db.changelog-master.xml` (изменения в `db/changelog/mvp1/`). V1–V4 создают таблицы, в них `createSequence` стоит перед `addDefaultValue` и добавлены `validCheckSum` старых контрольных сумм; V5 (`V5__drop_google_sheets_id_column.xml`) удаляет `users.google_sheets_id`, а если колонки нет — помечается `MARK_RAN`.
 - В тестах Liquibase отключён, используется H2 in-memory (`application-test.yml`, `ddl-auto: create-drop`).
 
