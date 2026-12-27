@@ -81,6 +81,6 @@ public class UserControllerTest extends BaseSpringBootTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].email").exists())
                 .andExpect(jsonPath("$[?(@.email == '" + email + "')]").isNotEmpty())
-                .andExpect(jsonPath("$[0].googleSheetsId").doesNotExist());
+                .andExpect(jsonPath("$[*].googleSheetsId").doesNotExist());
     }
 }
