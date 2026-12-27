@@ -5,6 +5,8 @@
                       http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
 
     <changeSet id="1" author="developer">
+        <validCheckSum>9:78a850e08274761e35f92db560f0b369</validCheckSum>
+
         <preConditions onFail="MARK_RAN">
             <not>
                 <tableExists tableName="users"/>
@@ -21,15 +23,14 @@
             <column name="google_sheets_id" type="text"/>
         </createTable>
 
-        <addDefaultValue 
-            columnName="id" 
-            tableName="users"
-            defaultValueSequenceNext="users_id_seq"/>
-
         <createSequence 
             sequenceName="users_id_seq" 
             startValue="1" 
             incrementBy="1"/>
+        <addDefaultValue 
+            columnName="id" 
+            tableName="users"
+            defaultValueSequenceNext="users_id_seq"/>
 
         <createIndex 
             indexName="idx_users_email" 

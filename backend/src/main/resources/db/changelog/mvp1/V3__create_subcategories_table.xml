@@ -5,6 +5,8 @@
                       http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
 
     <changeSet id="1" author="developer">
+        <validCheckSum>9:6433643b6c2b5ae08a67758be55e56b2</validCheckSum>
+
         <preConditions onFail="MARK_RAN">
             <not>
                 <tableExists tableName="subcategories"/>
@@ -47,15 +49,14 @@
             columnNames="category_id, name"
             constraintName="uk_subcategories_category_name"/>
 
-        <addDefaultValue 
-            columnName="id" 
-            tableName="subcategories"
-            defaultValueSequenceNext="subcategories_id_seq"/>
-
         <createSequence 
             sequenceName="subcategories_id_seq" 
             startValue="1" 
             incrementBy="1"/>
+        <addDefaultValue 
+            columnName="id" 
+            tableName="subcategories"
+            defaultValueSequenceNext="subcategories_id_seq"/>
 
         <createIndex 
             indexName="idx_subcategories_category_id" 
