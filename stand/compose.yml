@@ -1,0 +1,57 @@
+services:
+  db:
+    image: postgres:19
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${STAND_DB_NAME:-spending_tracker_stand}
+      POSTGRES_USER: ${STAND_DB_USER:-stand}
+      POSTGRES_PASSWORD: ${STAND_DB_PASSWORD:?STAND_DB_PASSWORD is required}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    mem_limit: 512m
+    networks:
+      - stand
+
+  app:
+    image: ${STAND_IMAGE:-spending-tracker-stand:local}
+    build:
+      context: ..
+      dockerfile: stand/Dockerfile
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${STAND_DB_NAME:-spending_tracker_stand}
+      DB_USERNAME: ${STAND_DB_USER:-stand}
+      DB_PASSWORD: ${STAND_DB_PASSWORD:?STAND_DB_PASSWORD is required}
+      SERVER_PORT: 8081
+      SERVER_ADDRESS: 0.0.0.0
+      GRAYLOG_HOST: graylog
+      GRAYLOG_PORT: 12201
+      LOGSTASH_ENABLED: "false"
+    ports:
+      - "127.0.0.1:${STAND_PORT:?STAND_PORT is required}:8081"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'bash', '-c', 'exec 3<>/dev/tcp/127.0.0.1/8081; printf "GET /actuator/health HTTP/1.0\r\nHost: localhost\r\n\r\n" >&3; grep -q "\"status\":\"UP\"" <&3']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    mem_limit: 768m
+    networks:
+      - stand
+
+volumes:
+  pgdata:
+
+networks:
+  stand:
+    driver: bridge
