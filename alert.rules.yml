@@ -1,0 +1,29 @@
+groups:
+  - name: host-memory
+    rules:
+      - alert: HostMemoryAvailableLow
+        expr: node_memory_MemAvailable_bytes < 2 * 1024 * 1024 * 1024
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "kate-server: доступно меньше 2 GiB памяти"
+          description: "MemAvailable = {{ $value | humanize1024 }}B в течение 1 минуты."
+
+      - alert: HostMemoryAvailableCritical
+        expr: node_memory_MemAvailable_bytes < 1 * 1024 * 1024 * 1024
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "kate-server: доступно меньше 1 GiB памяти"
+          description: "MemAvailable = {{ $value | humanize1024 }}B в течение 30 секунд."
+
+      - alert: HostSwapFreeLow
+        expr: node_memory_SwapFree_bytes < 512 * 1024 * 1024
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "kate-server: свободно меньше 0,5 GiB swap"
+          description: "SwapFree = {{ $value | humanize1024 }}B в течение 1 минуты."
