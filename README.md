@@ -121,6 +121,8 @@ cd android
 ./gradlew assembleDebug test
 ```
 
+Для сборки нужен `android/app/google-services.json` (Firebase). В git он не хранится и указан в `.gitignore`, CI восстанавливает его из секрета репозитория `GOOGLE_SERVICES_JSON`. Ключ из ранее закоммиченного файла желательно отозвать или заменить в Google Cloud Console — подробности в [`documentation/history/google-services-key.md`](documentation/history/google-services-key.md).
+
 Запуск в эмуляторе — в [`android/documentation/how_start_app.md`](android/documentation/how_start_app.md), команды и правила Android — в [`android/AGENTS.md`](android/AGENTS.md).
 
 ### Миграции БД
@@ -205,5 +207,6 @@ Swagger UI: `http://localhost:8081/swagger-ui/index.html`
 | [`documentation/api_specification.md`](documentation/api_specification.md) | Полная спецификация REST API |
 | [`.agents/rules/testing_rules.md`](.agents/rules/testing_rules.md) | Обязательные правила написания тестов |
 | [`documentation/history/graylog.md`](documentation/history/graylog.md) | Логирование и интеграция с Graylog |
+| [`documentation/history/google-services-key.md`](documentation/history/google-services-key.md) | Google API key, `google-services.json` и его ротация |
 | [`documentation/history/global_plan.md`](documentation/history/global_plan.md) | Глобальный план разработки |
 | [`documentation/plan/mvp_plan_back.md`](documentation/plan/mvp_plan_back.md) | Планы по релизам backend |

@@ -37,6 +37,10 @@
 - HTTP-сценарии в unit-тестах поднимаются через Ktor `MockEngine` (`io.ktor.client.engine.mock`); зависимость `ktor-client-mock` (`libs.ktor.client.mock`) подключена только в `testImplementation`. Локальный `com.sun.net.httpserver.HttpServer` не используется.
 - Вспомогательные функции тестов, которым нужны `suspend`-вызовы (например, `httpError` в `EmailEntryViewModelTest`), объявляются `suspend`-функциями и вызываются из `runTest` напрямую; `runBlocking` внутри `runTest` не используется.
 
+### 7. Секреты и google-services.json
+- `android/app/google-services.json` не коммитить: файл указан в `.gitignore`, в CI восстанавливается из секрета репозитория `GOOGLE_SERVICES_JSON`.
+- Google API key из ранее закоммиченного файла желательно отозвать или заменить в Google Cloud Console и обновить секрет; подробности — в [`../documentation/history/google-services-key.md`](../documentation/history/google-services-key.md).
+
 ## Полезные команды
 - Сборка: `./gradlew assembleDebug`
 - Тесты: `./gradlew test`

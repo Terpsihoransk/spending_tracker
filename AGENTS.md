@@ -210,6 +210,10 @@ Controller -> Service -> DataService -> Repository
 - `ForeignKeyException` — нарушение foreign key
 - `InvalidEmailException` — некорректный email
 
+### Секреты и google-services.json
+
+`android/app/google-services.json` не коммитится: он в `.gitignore`, а CI (`.github/workflows/stand.yml`) восстанавливает файл из секрета репозитория `GOOGLE_SERVICES_JSON`. Google API key из ранее закоммиченного файла желательно отозвать или заменить в Google Cloud Console и обновить секрет; подробности и история инцидента — в [`documentation/history/google-services-key.md`](documentation/history/google-services-key.md).
+
 ### Тесты
 
 Обязательные правила оформления тестов вынесены в [`.agents/rules/testing_rules.md`](.agents/rules/testing_rules.md). Кратко:

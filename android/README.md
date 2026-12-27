@@ -36,6 +36,8 @@ cd android
 
 Если `JAVA_HOME` или `ANDROID_HOME` не заданы в окружении, передайте их явно: `JAVA_HOME=<JDK 25> ANDROID_HOME=<Android SDK> ./gradlew assembleDebug test`.
 
+Для сборки нужен `app/google-services.json`: файл лежит в `.gitignore` и в git не коммитится, в CI его содержимое приходит из секрета репозитория `GOOGLE_SERVICES_JSON`. Ключ из ранее закоммиченного файла желательно отозвать или заменить в Google Cloud Console — см. [`../documentation/history/google-services-key.md`](../documentation/history/google-services-key.md).
+
 Запуск в эмуляторе описан в [how_start_app.md](documentation/how_start_app.md).
 
 ## Модули проекта
