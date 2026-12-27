@@ -35,6 +35,7 @@
 
 ### 6. Тесты HTTP
 - HTTP-сценарии в unit-тестах поднимаются через Ktor `MockEngine` (`io.ktor.client.engine.mock`); зависимость `ktor-client-mock` (`libs.ktor.client.mock`) подключена только в `testImplementation`. Локальный `com.sun.net.httpserver.HttpServer` не используется.
+- Вспомогательные функции тестов, которым нужны `suspend`-вызовы (например, `httpError` в `EmailEntryViewModelTest`), объявляются `suspend`-функциями и вызываются из `runTest` напрямую; `runBlocking` внутри `runTest` не используется.
 
 ## Полезные команды
 - Сборка: `./gradlew assembleDebug`
