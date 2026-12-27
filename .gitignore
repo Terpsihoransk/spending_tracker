@@ -74,6 +74,9 @@ fabric.properties
 # Environment variables
 .env
 
+# Firebase config with Google API key (provided in CI via secret)
+android/app/google-services.json
+
 /plans/
 /backend/target/
 amplicode.xml
