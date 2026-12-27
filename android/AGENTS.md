@@ -26,16 +26,18 @@
 - Все версии библиотек управляются через `gradle/libs.versions.toml`.
 
 ### 4. Чек-лист и планы
-- Перед началом работы всегда сверяйтесь с `plans/checklist.md`.
-- Детальное описание этапов находится в `plans/detailed_android_plan.md`.
+- Перед началом работы всегда сверяйтесь с `documentation/history/checklist.md`.
+- Детальное описание этапов находится в `documentation/history/detailed_android_plan.md`.
 
 ### 5. Совместимость
 - В gradle.properties установлен флаг android.disallowKotlinSourceSets=false
   (необходим для совместимости KSP с AGP 9.x)
 
 ## Полезные команды
-- Сборка: `gradle assembleDebug`
-- Тесты: `gradle test`
+- Сборка: `./gradlew assembleDebug`
+- Тесты: `./gradlew test`
+- Сборка и тесты одной командой: `./gradlew assembleDebug test`
+- Если `JAVA_HOME` или `ANDROID_HOME` не заданы в окружении, передайте их явно: `JAVA_HOME=<JDK 25> ANDROID_HOME=<Android SDK> ./gradlew assembleDebug test`
 
 ## Контекст Backend
 - Base URL: `http://10.0.2.2:8081/api/v1/` (для эмулятора).
