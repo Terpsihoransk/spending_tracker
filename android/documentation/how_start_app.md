@@ -2,16 +2,29 @@
 
 ### Шаг 0 - настройка подключения
 
-Скопируйте `config.properties.example` в `config.properties` и укажите URL бэкенда:
+`android/config.properties` не хранится в git и нужен, только если значения по умолчанию не подходят. Без файла `android/app/build.gradle.kts` подставляет:
+- `BASE_URL` — `http://10.0.2.2:8081/api/v1/` (адрес хоста из эмулятора)
+- `HTTP_TIMEOUT_MS` — `30000`
+- `HTTP_LOGGING_ENABLED` — `false`
 
-```bash
-cp config.properties.example config.properties
+Чтобы переопределить значения, создайте `android/config.properties`:
+
+```properties
+BASE_URL=http://10.0.2.2:8081/api/v1/
+HTTP_TIMEOUT_MS=30000
+HTTP_LOGGING_ENABLED=true
 ```
 
-Отредактируйте `config.properties`:
-- `BASE_URL` — URL вашего бэкенда
-- `HTTP_TIMEOUT_MS` — таймаут запросов (мс)
-- `HTTP_LOGGING_ENABLED` — включить логирование (`true`/`false`)
+### Сборка из командной строки
+
+Debug-APK и тесты можно собрать без Android Studio (wrapper `gradlew` исполняемый, `bash` не нужен):
+
+```bash
+cd android
+./gradlew assembleDebug test
+```
+
+Если `JAVA_HOME` или `ANDROID_HOME` не заданы в окружении, передайте их явно: `JAVA_HOME=<JDK 25> ANDROID_HOME=<Android SDK> ./gradlew assembleDebug test`.
 
 ### Шаг 1 — Создай эмулятор (если ещё нет)
 
@@ -41,6 +54,6 @@ cp config.properties.example config.properties
 
 ### Что должно произойти:
 
-Откроется экран ввода email
+Откроется экран входа: заголовок «Spending Tracker», подпись «Введите свой email, чтобы продолжить», поле Email и кнопка «Продолжить»
 Вводишь свой email → приложение создаёт пользователя на бэке
 Попадаешь на главный экран со списком расходов
