@@ -33,6 +33,9 @@
 - В gradle.properties установлен флаг android.disallowKotlinSourceSets=false
   (необходим для совместимости KSP с AGP 9.x)
 
+### 6. Тесты HTTP
+- HTTP-сценарии в unit-тестах поднимаются через Ktor `MockEngine` (`io.ktor.client.engine.mock`); зависимость `ktor-client-mock` (`libs.ktor.client.mock`) подключена только в `testImplementation`. Локальный `com.sun.net.httpserver.HttpServer` не используется.
+
 ## Полезные команды
 - Сборка: `./gradlew assembleDebug`
 - Тесты: `./gradlew test`
