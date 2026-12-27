@@ -117,6 +117,8 @@ cd backend && mvn test
 
 При старте приложения миграции применяет Liquibase: автоконфигурация приходит из `spring-boot-starter-liquibase`, в `application.yml` включены `spring.liquibase.enabled: true` и `change-log: classpath:db/changelog/db.changelog-master.xml`. Применённые changeset хранятся в таблице `DATABASECHANGELOG`.
 
+В `backend/pom.xml` подключён стартер `spring-boot-starter-liquibase`, прямой зависимости `liquibase-core` нет: `liquibase-core` 5.0.2 приходит транзитивно через `spring-boot-liquibase` 4.0.4.
+
 Changelog — `backend/src/main/resources/db/changelog/db.changelog-master.xml`, файлы лежат в `mvp1/`: V1–V4 создают таблицы `users`, `categories`, `subcategories`, `spendings`, V5 удаляет колонку `users.google_sheets_id` (если колонки нет — changeset помечается `MARK_RAN`). В V1–V4 `createSequence` идёт перед `addDefaultValue` и добавлены `validCheckSum` старых контрольных сумм, чтобы существующие записи в `DATABASECHANGELOG` проходили валидацию.
 
 В тестах Liquibase отключён (`application-test.yml`), схему создаёт Hibernate в H2 in-memory (`ddl-auto: create-drop`).
