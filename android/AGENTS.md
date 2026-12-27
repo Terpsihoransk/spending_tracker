@@ -18,6 +18,7 @@
 ### 2. Работа с данными
 - Используйте паттерн **Offline-first**: данные сначала запрашиваются из сети, сохраняются в Room, и UI всегда подписывается на Flow из Room.
 - Для преобразования данных между слоями используйте мапперы в `util/Mappers.kt`.
+- При изменении схемы Room поднимайте `AppDatabase.version` в `data/local/database/AppDatabase.kt`. В `di/AppModule.kt` включена `fallbackToDestructiveMigration(dropAllTables = true)`: при смене версии локальная БД пересоздаётся, отдельные миграции не пишутся, источник истины — backend.
 
 ### 3. Конфигурация Gradle
 - **Важно**: Проект использует AGP 9.2.0 и Kotlin 2.3.21.
