@@ -8,6 +8,19 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import spending.tracker.android.data.local.prefs.SessionManager
 import spending.tracker.android.domain.usecase.SyncUserUseCase
+import java.io.IOException
+
+private const val NETWORK_ERROR_MESSAGE =
+    "Не удалось подключиться к серверу. Проверьте подключение и попробуйте ещё раз."
+
+/**
+ * Текст ошибки синхронизации для UI: сетевые сбои и таймауты Ktor/OkHttp
+ * (наследники [IOException]) сворачиваем в понятное сообщение без URL и деталей.
+ */
+internal fun syncErrorMessage(error: Throwable): String = when (error) {
+    is IOException -> NETWORK_ERROR_MESSAGE
+    else -> "Не удалось войти. Попробуйте ещё раз."
+}
 
 data class EmailEntryState(
     val email: String = "",
@@ -56,7 +69,7 @@ class EmailEntryViewModel(
                 onFailure = { err ->
                     _state.value = _state.value.copy(
                         isSubmitting = false,
-                        errorMessage = err.message ?: "Не удалось подключиться к серверу",
+                        errorMessage = syncErrorMessage(err),
                     )
                 },
             )
