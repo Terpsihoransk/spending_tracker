@@ -113,6 +113,14 @@ cd backend && mvn test
 
 Тесты используют H2 in-memory и профиль `test`. Обязательные правила оформления тестов — в [`.agents/rules/testing_rules.md`](.agents/rules/testing_rules.md).
 
+### Миграции БД
+
+При старте приложения миграции применяет Liquibase: автоконфигурация приходит из `spring-boot-starter-liquibase`, в `application.yml` включены `spring.liquibase.enabled: true` и `change-log: classpath:db/changelog/db.changelog-master.xml`. Применённые changeset хранятся в таблице `DATABASECHANGELOG`.
+
+Changelog — `backend/src/main/resources/db/changelog/db.changelog-master.xml`, файлы лежат в `mvp1/`: V1–V4 создают таблицы `users`, `categories`, `subcategories`, `spendings`, V5 удаляет колонку `users.google_sheets_id` (если колонки нет — changeset помечается `MARK_RAN`). В V1–V4 `createSequence` идёт перед `addDefaultValue` и добавлены `validCheckSum` старых контрольных сумм, чтобы существующие записи в `DATABASECHANGELOG` проходили валидацию.
+
+В тестах Liquibase отключён (`application-test.yml`), схему создаёт Hibernate в H2 in-memory (`ddl-auto: create-drop`).
+
 ## Технологии
 
 | Компонент | Версия / примечание |
@@ -124,7 +132,7 @@ cd backend && mvn test
 | MapStruct | 1.6.3 |
 | SpringDoc OpenAPI | 3.0.3 |
 | PostgreSQL | продакшн-БД |
-| Liquibase | 5.0.2 (миграции) |
+| Liquibase | 5.0.2 (`spring-boot-starter-liquibase`, миграции при старте) |
 | H2 Database | только тесты |
 | Actuator + Micrometer Prometheus | метрики |
 | logstash-logback-encoder | 9.0 (структурный JSON + маскирование) |
