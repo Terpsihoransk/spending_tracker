@@ -2,9 +2,15 @@ package spending.tracker.android.presentation.screen.email
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.sun.net.httpserver.HttpServer
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.network.sockets.ConnectTimeoutException
+import io.ktor.client.request.get
+import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -21,6 +27,7 @@ import spending.tracker.android.data.local.prefs.SessionManager
 import spending.tracker.android.domain.usecase.SyncUserUseCase
 import spending.tracker.android.fakes.FakeUserRepository
 import java.io.IOException
+import java.net.InetSocketAddress
 
 /**
  * Тесты экрана входа: пользователь видит понятное сообщение об ошибке сети
@@ -93,5 +100,45 @@ class EmailEntryViewModelTest {
         val message = viewModel.state.value.errorMessage
         assertFalse(message!!.contains("http://"))
         assertEquals("Не удалось войти. Попробуйте ещё раз.", message)
+    }
+
+    @Test
+    fun `client error shows server unavailable message`() = runTest {
+        repo.failSyncWith = httpError(HttpStatusCode.BadRequest)
+        val viewModel = createViewModel()
+        viewModel.onEmailChange("user@example.com")
+        viewModel.submit {}
+
+        assertEquals("Сервер недоступен. Попробуйте позже.", viewModel.state.value.errorMessage)
+    }
+
+    @Test
+    fun `server error shows server unavailable message`() = runTest {
+        repo.failSyncWith = httpError(HttpStatusCode.InternalServerError)
+        val viewModel = createViewModel()
+        viewModel.onEmailChange("user@example.com")
+        viewModel.submit {}
+
+        assertEquals("Сервер недоступен. Попробуйте позже.", viewModel.state.value.errorMessage)
+    }
+
+    private fun httpError(status: HttpStatusCode): Throwable {
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        server.createContext("/") { exchange ->
+            exchange.sendResponseHeaders(status.value, -1)
+            exchange.close()
+        }
+        server.start()
+        val client = HttpClient(OkHttp) { expectSuccess = true }
+        return try {
+            runBlocking {
+                runCatching { client.get("http://127.0.0.1:${server.address.port}/") }
+                    .exceptionOrNull()
+                    ?: error("Expected HTTP exception for status ${status.value}")
+            }
+        } finally {
+            client.close()
+            server.stop(0)
+        }
     }
 }
