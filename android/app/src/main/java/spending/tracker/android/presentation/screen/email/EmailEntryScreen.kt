@@ -55,7 +55,7 @@ fun EmailEntryScreen(
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "Введите свой email, google",
+                text = "Введите свой email, чтобы продолжить",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
