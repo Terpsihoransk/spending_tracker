@@ -60,7 +60,6 @@ spending_tracker/
 ├── .agents/
 │   └── rules/                  # Правила для AI-агентов (testing_rules.md)
 ├── documentation/              # Спецификация API, планы, история
-├── .plans/                     # Текущие планы разработки
 ├── docker-compose.yml          # app, Prometheus, Grafana, node-exporter; Graylog/Mongo/OpenSearch — профиль graylog
 ├── Dockerfile
 ├── prometheus.yml              # Конфигурация сбора метрик
@@ -112,6 +111,17 @@ cd backend && mvn test
 ```
 
 Тесты используют H2 in-memory и профиль `test`. Обязательные правила оформления тестов — в [`.agents/rules/testing_rules.md`](.agents/rules/testing_rules.md).
+
+### Android
+
+Wrapper `android/gradlew` хранится в репозитории с битом исполнения, `bash` не нужен. Если `JAVA_HOME` или `ANDROID_HOME` не заданы в окружении, передайте их явно:
+
+```bash
+cd android
+./gradlew assembleDebug test
+```
+
+Запуск в эмуляторе — в [`android/documentation/how_start_app.md`](android/documentation/how_start_app.md), команды и правила Android — в [`android/AGENTS.md`](android/AGENTS.md).
 
 ### Миграции БД
 
