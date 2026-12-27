@@ -2,9 +2,9 @@ package spending.tracker.android.presentation.screen.email
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import com.sun.net.httpserver.HttpServer
 import io.ktor.client.HttpClient
-import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
 import io.ktor.client.network.sockets.ConnectTimeoutException
 import io.ktor.client.request.get
 import io.ktor.http.HttpStatusCode
@@ -27,7 +27,6 @@ import spending.tracker.android.data.local.prefs.SessionManager
 import spending.tracker.android.domain.usecase.SyncUserUseCase
 import spending.tracker.android.fakes.FakeUserRepository
 import java.io.IOException
-import java.net.InetSocketAddress
 
 /**
  * Тесты экрана входа: пользователь видит понятное сообщение об ошибке сети
@@ -103,13 +102,13 @@ class EmailEntryViewModelTest {
     }
 
     @Test
-    fun `client error shows server unavailable message`() = runTest {
+    fun `client error shows login failure message`() = runTest {
         repo.failSyncWith = httpError(HttpStatusCode.BadRequest)
         val viewModel = createViewModel()
         viewModel.onEmailChange("user@example.com")
         viewModel.submit {}
 
-        assertEquals("Сервер недоступен. Попробуйте позже.", viewModel.state.value.errorMessage)
+        assertEquals("Не удалось войти. Попробуйте ещё раз.", viewModel.state.value.errorMessage)
     }
 
     @Test
@@ -123,22 +122,20 @@ class EmailEntryViewModelTest {
     }
 
     private fun httpError(status: HttpStatusCode): Throwable {
-        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
-        server.createContext("/") { exchange ->
-            exchange.sendResponseHeaders(status.value, -1)
-            exchange.close()
+        val client = HttpClient(MockEngine) {
+            expectSuccess = true
+            engine {
+                addHandler { respond(content = "", status = status) }
+            }
         }
-        server.start()
-        val client = HttpClient(OkHttp) { expectSuccess = true }
         return try {
             runBlocking {
-                runCatching { client.get("http://127.0.0.1:${server.address.port}/") }
+                runCatching { client.get("http://localhost/") }
                     .exceptionOrNull()
                     ?: error("Expected HTTP exception for status ${status.value}")
             }
         } finally {
             client.close()
-            server.stop(0)
         }
     }
 }
