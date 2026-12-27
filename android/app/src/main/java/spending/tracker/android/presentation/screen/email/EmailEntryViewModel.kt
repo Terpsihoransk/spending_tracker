@@ -15,16 +15,18 @@ import java.io.IOException
 private const val NETWORK_ERROR_MESSAGE =
     "Не удалось подключиться к серверу. Проверьте подключение и попробуйте ещё раз."
 private const val SERVER_ERROR_MESSAGE = "Сервер недоступен. Попробуйте позже."
+private const val CLIENT_ERROR_MESSAGE = "Не удалось войти. Попробуйте ещё раз."
 
 /**
  * Текст ошибки синхронизации для UI: сетевые сбои и таймауты Ktor/OkHttp
  * (наследники [IOException]) и HTTP-ответы сервера сворачиваем в понятные
- * сообщения без URL и деталей.
+ * сообщения без URL и деталей. 4xx — сервер ответил, но вход не удался.
  */
 internal fun syncErrorMessage(error: Throwable): String = when (error) {
-    is ClientRequestException, is ServerResponseException -> SERVER_ERROR_MESSAGE
+    is ClientRequestException -> CLIENT_ERROR_MESSAGE
+    is ServerResponseException -> SERVER_ERROR_MESSAGE
     is IOException -> NETWORK_ERROR_MESSAGE
-    else -> "Не удалось войти. Попробуйте ещё раз."
+    else -> CLIENT_ERROR_MESSAGE
 }
 
 data class EmailEntryState(
