@@ -23,7 +23,6 @@
         <mapstruct.version>1.6.3</mapstruct.version>
         <dotenv.version>5.2.2</dotenv.version>
         <springdoc-openapi.version>3.0.3</springdoc-openapi.version>
-        <liquibase.version>5.0.2</liquibase.version>
         <logstash-logback.version>9.0</logstash-logback.version>
         <logback-gelf.version>6.1.2</logback-gelf.version>
     </properties>
@@ -66,9 +65,8 @@
             <version>${dotenv.version}</version>
         </dependency>
         <dependency>
-            <groupId>org.liquibase</groupId>
-            <artifactId>liquibase-core</artifactId>
-            <version>${liquibase.version}</version>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-liquibase</artifactId>
         </dependency>
         <dependency>
             <groupId>org.postgresql</groupId>

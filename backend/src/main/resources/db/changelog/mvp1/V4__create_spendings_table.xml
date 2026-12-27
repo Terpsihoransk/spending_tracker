@@ -5,6 +5,8 @@
                       http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
 
     <changeSet id="1" author="developer">
+        <validCheckSum>9:192982507f70ce717bf649eb209cc6e2</validCheckSum>
+
         <preConditions onFail="MARK_RAN">
             <not>
                 <tableExists tableName="spendings"/>
@@ -49,15 +51,14 @@
                 constraintName="fk_spendings_user"
                 onDelete="SET NULL"/>
 
-        <addDefaultValue
-                columnName="id"
-                tableName="spendings"
-                defaultValueSequenceNext="spendings_id_seq"/>
-
         <createSequence 
             sequenceName="spendings_id_seq" 
             startValue="1" 
             incrementBy="1"/>
+        <addDefaultValue
+                columnName="id"
+                tableName="spendings"
+                defaultValueSequenceNext="spendings_id_seq"/>
 
         <createIndex
                 indexName="idx_spendings_category_id"
