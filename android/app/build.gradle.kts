@@ -13,6 +13,7 @@ val configProperties = Properties()
 if (configFile.exists()) {
     configProperties.load(configFile.inputStream())
 }
+val baseUrlOverride = (project.findProperty("baseUrl") as? String)?.takeIf { it.isNotBlank() }
 
 android {
     namespace = "spending.tracker.android"
@@ -26,7 +27,7 @@ android {
         versionName = project.findProperty("APP_VERSION_NAME") as? String ?: "0.0.1"
 
         // Конфигурация из config.properties
-        buildConfigField("String", "BASE_URL", "\"${configProperties.getProperty("BASE_URL", "http://10.0.2.2:8081/api/v1/")}\"")
+        buildConfigField("String", "BASE_URL", "\"${baseUrlOverride ?: configProperties.getProperty("BASE_URL", "http://10.0.2.2:8081/api/v1/")}\"")
         buildConfigField("Long", "HTTP_TIMEOUT_MS", configProperties.getProperty("HTTP_TIMEOUT_MS", "30000") + "L")
         buildConfigField("Boolean", "HTTP_LOGGING_ENABLED", configProperties.getProperty("HTTP_LOGGING_ENABLED", "false"))
     }
