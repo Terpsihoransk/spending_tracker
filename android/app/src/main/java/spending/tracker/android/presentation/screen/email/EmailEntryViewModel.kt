@@ -2,6 +2,8 @@ package spending.tracker.android.presentation.screen.email
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.ktor.client.plugins.ClientRequestException
+import io.ktor.client.plugins.ServerResponseException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -12,12 +14,15 @@ import java.io.IOException
 
 private const val NETWORK_ERROR_MESSAGE =
     "Не удалось подключиться к серверу. Проверьте подключение и попробуйте ещё раз."
+private const val SERVER_ERROR_MESSAGE = "Сервер недоступен. Попробуйте позже."
 
 /**
  * Текст ошибки синхронизации для UI: сетевые сбои и таймауты Ktor/OkHttp
- * (наследники [IOException]) сворачиваем в понятное сообщение без URL и деталей.
+ * (наследники [IOException]) и HTTP-ответы сервера сворачиваем в понятные
+ * сообщения без URL и деталей.
  */
 internal fun syncErrorMessage(error: Throwable): String = when (error) {
+    is ClientRequestException, is ServerResponseException -> SERVER_ERROR_MESSAGE
     is IOException -> NETWORK_ERROR_MESSAGE
     else -> "Не удалось войти. Попробуйте ещё раз."
 }
