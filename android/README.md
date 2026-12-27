@@ -23,6 +23,21 @@
 - **Ktor**: 3.4.3
 - **Koin**: 4.2.1
 
+## Сборка и тесты
+
+Команды выполняются из каталога `android/`. Wrapper `gradlew` хранится в репозитории с битом исполнения, вызывать его можно напрямую, без `bash`:
+
+```bash
+cd android
+./gradlew assembleDebug
+./gradlew test
+./gradlew assembleDebug test
+```
+
+Если `JAVA_HOME` или `ANDROID_HOME` не заданы в окружении, передайте их явно: `JAVA_HOME=<JDK 25> ANDROID_HOME=<Android SDK> ./gradlew assembleDebug test`.
+
+Запуск в эмуляторе описан в [how_start_app.md](documentation/how_start_app.md).
+
 ## Модули проекта
 
 | Модуль | Статус | GitHub                    |
@@ -33,4 +48,5 @@
 ## Документация
 
 - [Инструкции для агентов](AGENTS.md)
+- [Запуск приложения](documentation/how_start_app.md)
 - [Спецификация](documentation/api_specification.md)

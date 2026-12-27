@@ -229,8 +229,9 @@ Controller -> Service -> DataService -> Repository
 | Глобальный | [`documentation/history/global_plan.md`](documentation/history/global_plan.md) | Общий план разработки |
 | Android | [`documentation/history/android_kotlin_plan.md`](documentation/history/android_kotlin_plan.md) | Создание Android-приложения |
 | Backend MVP | [`documentation/plan/mvp_plan_back.md`](documentation/plan/mvp_plan_back.md) | Планы релизов backend |
-| Модуль меню | [`.plans/menu_module_plan.md`](.plans/menu_module_plan.md) | План модуля меню |
-| Текущие задачи | [`.plans/task.md`](.plans/task.md) | Текущие задачи |
+| Android чек-лист | [`android/documentation/history/checklist.md`](android/documentation/history/checklist.md) | Чек-лист разработки Android |
+| Android детальный план | [`android/documentation/history/detailed_android_plan.md`](android/documentation/history/detailed_android_plan.md) | Этапы разработки Android |
+| Android MVP | [`android/documentation/plan/mvp_plan.md`](android/documentation/plan/mvp_plan.md) | План и замечания MVP Android |
 
 ---
 
