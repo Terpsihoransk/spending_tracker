@@ -62,6 +62,7 @@ spending_tracker/
 ├── documentation/              # Спецификация API, планы, история
 ├── docker-compose.yml          # app, Prometheus, Grafana, node-exporter; Graylog/Mongo/OpenSearch — профиль graylog
 ├── Dockerfile
+├── alert.rules.yml             # Правила алертов Prometheus (память и swap хоста)
 ├── prometheus.yml              # Конфигурация сбора метрик
 └── pom.xml                     # Родительский Maven (модуль backend)
 ```
@@ -184,7 +185,7 @@ Swagger UI: `http://localhost:8081/swagger-ui/index.html`
 ## Логирование и мониторинг
 
 - **Graylog** — структурные JSON-логи через GELF/UDP (профиль `graylog`, по умолчанию отключён; `LOGSTASH_ENABLED=false`). HTTP-запросы логируются фильтром `HttpLoggingFilter` с `correlation_id` и заголовком `X-Correlation-Id`. Sensitive-данные (`authorization`, `password`, `token`, JWT) маскируются на уровне энкодера. Подробности — [`documentation/history/graylog.md`](documentation/history/graylog.md).
-- **Prometheus / Grafana** — метрики доступны по `/actuator/prometheus`, сбор настраивается в [`prometheus.yml`](prometheus.yml).
+- **Prometheus / Grafana** — метрики доступны по `/actuator/prometheus`, сбор настраивается в [`prometheus.yml`](prometheus.yml). В [`alert.rules.yml`](alert.rules.yml) описаны алерты по памяти и swap хоста: `HostMemoryAvailableLow` (меньше 2 GiB `MemAvailable` в течение минуты), `HostMemoryAvailableCritical` (меньше 1 GiB в течение 30 секунд) и `HostSwapFreeLow` (меньше 0,5 GiB свободного swap в течение минуты). Alertmanager не настроен, алерты видны в Prometheus UI и API.
 - **Actuator** — эндпоинты `health`, `info`, `prometheus`, `metrics`.
 
 ## Общие коды ошибок

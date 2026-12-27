@@ -70,7 +70,7 @@ git subtree pull --prefix=android https://github.com/Terpsihoransk/spending-trac
 
 - `docker-compose.yml` — сервисы `app`, `prometheus`, `grafana`, `node-exporter`; `graylog`, `mongo`, `opensearch` включаются профилем `graylog` и по умолчанию отключены (`LOGSTASH_ENABLED=false`).
 - `Dockerfile` — сборка образа приложения (jar).
-- `prometheus.yml` — конфигурация сбора метрик (app, postgres/node exporters).
+- `prometheus.yml` — конфигурация сбора метрик (app, postgres/node exporters); `alert.rules.yml` — правила алертов по памяти и swap хоста (подключены в `prometheus.yml`, Alertmanager не настроен).
 - `.env` — переменные окружения (БД, порты, секреты Graylog).
 
 ---
@@ -196,7 +196,7 @@ Controller -> Service -> DataService -> Repository
 - HTTP-логирование — `filter/HttpLoggingFilter`: генерация `correlation_id`, заголовок `X-Correlation-Id`, тела запросов/ответов только на DEBUG (обрезка до 500 символов).
 - Логи отправляются в Graylog через GELF/UDP (`logback-gelf`) в структурированном JSON (`logstash-logback-encoder`), если Graylog включён профилем `graylog`; по умолчанию в compose `LOGSTASH_ENABLED=false`. Sensitive-данные (`authorization`, `password`, `token`, JWT) маскируются энкодером.
 - Профили Logback: `default` — console + Graylog; `test` — только console (без Graylog).
-- Метрики — Actuator (`/actuator/prometheus`), сбор в Prometheus, визуализация в Grafana.
+- Метрики — Actuator (`/actuator/prometheus`), сбор в Prometheus, визуализация в Grafana; алерты по памяти и swap хоста — `alert.rules.yml` (видны в Prometheus UI/API, Alertmanager не настроен).
 - Подробности: [`documentation/history/graylog.md`](documentation/history/graylog.md).
 
 ### Обработка ошибок
