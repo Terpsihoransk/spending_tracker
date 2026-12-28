@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       deploy_stand:
-        description: "Поднять свежий стенд на kate-server (нужен self-hosted runner с метками linux, kate-server)"
+        description: "Поднять свежий стенд на тестовом ПК (нужен self-hosted runner с метками linux, stand)"
         type: boolean
         default: false
 
@@ -21,7 +21,7 @@ concurrency:
 jobs:
   backend:
     name: Backend (Maven, JDK 25)
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, stand]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -40,7 +40,7 @@ jobs:
 
   android:
     name: Android (assembleDebug, test)
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, stand]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -82,7 +82,7 @@ jobs:
     name: Stand image (GHCR)
     needs: backend
     if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, stand]
     permissions:
       contents: read
       packages: write
@@ -115,13 +115,15 @@ jobs:
             ${{ steps.meta.outputs.image }}:latest
 
   deploy-stand:
-    name: Deploy stand on kate-server
+    name: Deploy stand on test stand PC
     needs: [backend, stand-image]
     if: github.event_name == 'workflow_dispatch' && inputs.deploy_stand
-    runs-on: [self-hosted, linux, kate-server]
+    runs-on: [self-hosted, linux, stand]
     permissions:
       contents: read
       packages: read
+    env:
+      STAND_STATE_DIR: /home/runner/.local/state/stands
     steps:
       - name: Check standctl
         run: command -v standctl
@@ -136,7 +138,7 @@ jobs:
           IMAGE: ${{ needs.stand-image.outputs.image }}:${{ github.sha }}
         run: |
           set -euo pipefail
-          standctl up spending_tracker --image "$IMAGE" --replace --ttl 14400 --wait 120
+          standctl up "$GITHUB_WORKSPACE" --image "$IMAGE" --replace --ttl 14400 --wait 120
           standctl smoke spending_tracker
           standctl status spending_tracker | sed -E 's/"db_password": "[^"]+"/"db_password": "***"/'
       - name: Logout from GHCR
