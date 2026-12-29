@@ -12,6 +12,7 @@ import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
 import spending.tracker.android.data.remote.dto.ApiErrorResponse
@@ -36,6 +37,14 @@ internal class ApiErrorException(
     val errorCode: String?,
 ) : Exception("HTTP ${status.value}: ${errorCode.orEmpty()}")
 
+/** Проверяет статус ответа и разбирает ошибку по структурированному коду, а не по тексту. */
+private suspend fun HttpResponse.throwIfApiError() {
+    if (!status.isSuccess()) {
+        val errorCode = runCatching { body<ApiErrorResponse>().error }.getOrNull()
+        throw ApiErrorException(status, errorCode)
+    }
+}
+
 // ============ Spending ============
 
 class SpendingApi(private val client: HttpClient) {
@@ -46,24 +55,24 @@ class SpendingApi(private val client: HttpClient) {
         client.get("spending/$id") { userEmail(userEmail) }.body()
 
     suspend fun createSpending(userEmail: String, request: SpendingRequest): SpendingResponse {
-        // Разбираем ошибку по структурированному коду ответа, а не по тексту сообщения.
         val response = client.post("spending") {
             userEmail(userEmail)
             setBody(request)
             expectSuccess = false
         }
-        if (!response.status.isSuccess()) {
-            val errorCode = runCatching { response.body<ApiErrorResponse>().error }.getOrNull()
-            throw ApiErrorException(response.status, errorCode)
-        }
+        response.throwIfApiError()
         return response.body()
     }
 
-    suspend fun updateSpending(userEmail: String, id: Long, request: SpendingRequest): SpendingResponse =
-        client.put("spending/$id") {
+    suspend fun updateSpending(userEmail: String, id: Long, request: SpendingRequest): SpendingResponse {
+        val response = client.put("spending/$id") {
             userEmail(userEmail)
             setBody(request)
-        }.body()
+            expectSuccess = false
+        }
+        response.throwIfApiError()
+        return response.body()
+    }
 
     suspend fun deleteSpending(userEmail: String, id: Long) {
         client.delete("spending/$id") { userEmail(userEmail) }
@@ -92,7 +101,11 @@ class CategoryApi(private val client: HttpClient) {
         }.body()
 
     suspend fun deleteCategory(userEmail: String, id: Long) {
-        client.delete("categories/$id") { userEmail(userEmail) }
+        val response = client.delete("categories/$id") {
+            userEmail(userEmail)
+            expectSuccess = false
+        }
+        response.throwIfApiError()
     }
 }
 
@@ -118,7 +131,11 @@ class SubCategoryApi(private val client: HttpClient) {
         }.body()
 
     suspend fun deleteSubCategory(userEmail: String, id: Long) {
-        client.delete("subcategories/$id") { userEmail(userEmail) }
+        val response = client.delete("subcategories/$id") {
+            userEmail(userEmail)
+            expectSuccess = false
+        }
+        response.throwIfApiError()
     }
 }
 

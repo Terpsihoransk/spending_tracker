@@ -53,11 +53,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.flowOf
 import org.koin.androidx.compose.koinViewModel
+import spending.tracker.android.R
 import spending.tracker.android.domain.model.SubCategory
 import spending.tracker.android.presentation.components.AddSpendingFab
 import spending.tracker.android.presentation.components.EmptyState
@@ -84,12 +86,21 @@ fun CategoriesScreen(
     var dialog by remember { mutableStateOf<CategoryDialog?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
+    var pendingError by remember { mutableStateOf<Int?>(null) }
 
-    // Показывать ошибки из ViewModel
+    // Показывать ошибки из ViewModel: сбрасываем сразу, чтобы ошибка не повторилась
+    // после пересоздания композиции, пока snackbar ещё показан.
     LaunchedEffect(state.errorMessageRes) {
         state.errorMessageRes?.let { res ->
-            snackbarHostState.showSnackbar(context.getString(res))
+            pendingError = res
             viewModel.clearError()
+        }
+    }
+
+    LaunchedEffect(pendingError) {
+        pendingError?.let { res ->
+            snackbarHostState.showSnackbar(context.getString(res))
+            pendingError = null
         }
     }
 
@@ -97,7 +108,7 @@ fun CategoriesScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text("Категории") },
+                title = { Text(stringResource(R.string.categories_screen_title)) },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background,
                     titleContentColor = MaterialTheme.colorScheme.onSurface,
@@ -129,8 +140,8 @@ fun CategoriesScreen(
                     contentAlignment = Alignment.Center,
                 ) {
                     EmptyState(
-                        title = "Нет категорий",
-                        subtitle = "Нажмите «+» чтобы добавить первую категорию",
+                        title = stringResource(R.string.categories_empty_title),
+                        subtitle = stringResource(R.string.categories_empty_subtitle),
                     )
                 }
             } else {
@@ -183,7 +194,7 @@ fun CategoriesScreen(
     when (val d = dialog) {
         null -> Unit
         CategoryDialog.AddCategory -> NameDialog(
-            title = "Новая категория",
+            title = stringResource(R.string.category_add_title),
             initial = "",
             onConfirm = { name ->
                 viewModel.onAddCategory(name)
@@ -192,7 +203,7 @@ fun CategoriesScreen(
             onDismiss = { dialog = null },
         )
         is CategoryDialog.EditCategory -> NameDialog(
-            title = "Переименовать категорию",
+            title = stringResource(R.string.category_rename_title),
             initial = d.initialName,
             onConfirm = { name ->
                 viewModel.onUpdateCategory(d.id, name)
@@ -201,8 +212,8 @@ fun CategoriesScreen(
             onDismiss = { dialog = null },
         )
         is CategoryDialog.DeleteCategory -> ConfirmDialog(
-            title = "Удалить категорию?",
-            message = "Категория «${d.name}» будет удалена. Если она используется в расходах, удаление будет отклонено бэкендом.",
+            title = stringResource(R.string.category_delete_title),
+            message = stringResource(R.string.category_delete_message, d.name),
             onConfirm = {
                 viewModel.onDeleteCategory(d.id)
                 dialog = null
@@ -210,7 +221,7 @@ fun CategoriesScreen(
             onDismiss = { dialog = null },
         )
         is CategoryDialog.AddSubCategory -> NameDialog(
-            title = "Новая подкатегория",
+            title = stringResource(R.string.subcategory_add_title),
             initial = "",
             onConfirm = { name ->
                 viewModel.onAddSubCategory(d.categoryId, name)
@@ -219,7 +230,7 @@ fun CategoriesScreen(
             onDismiss = { dialog = null },
         )
         is CategoryDialog.EditSubCategory -> NameDialog(
-            title = "Переименовать подкатегорию",
+            title = stringResource(R.string.subcategory_rename_title),
             initial = d.initialName,
             onConfirm = { name ->
                 viewModel.onUpdateSubCategory(d.id, d.categoryId, name)
@@ -228,8 +239,8 @@ fun CategoriesScreen(
             onDismiss = { dialog = null },
         )
         is CategoryDialog.DeleteSubCategory -> ConfirmDialog(
-            title = "Удалить подкатегорию?",
-            message = "Подкатегория «${d.name}» будет удалена. Если она используется в расходах, удаление будет отклонено бэкендом.",
+            title = stringResource(R.string.subcategory_delete_title),
+            message = stringResource(R.string.subcategory_delete_message, d.name),
             onConfirm = {
                 viewModel.onDeleteSubCategory(d.id)
                 dialog = null
@@ -256,7 +267,7 @@ private fun NameDialog(
                 value = value,
                 onValueChange = { value = it },
                 singleLine = true,
-                label = { Text("Название") },
+                label = { Text(stringResource(R.string.dialog_name_label)) },
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -265,10 +276,10 @@ private fun NameDialog(
             TextButton(
                 enabled = value.isNotBlank(),
                 onClick = { onConfirm(value.trim()) },
-            ) { Text("Сохранить") }
+            ) { Text(stringResource(R.string.dialog_save)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Отмена") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.dialog_cancel)) }
         },
     )
 }
@@ -286,10 +297,10 @@ private fun ConfirmDialog(
         title = { Text(title) },
         text = { Text(message) },
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text("Удалить") }
+            TextButton(onClick = onConfirm) { Text(stringResource(R.string.dialog_delete)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Отмена") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.dialog_cancel)) }
         },
     )
 }
@@ -345,14 +356,14 @@ private fun EditableCategoryCard(
                 IconButton(onClick = onEdit) {
                     Icon(
                         Icons.Filled.Edit,
-                        contentDescription = "Редактировать",
+                        contentDescription = stringResource(R.string.action_edit),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 IconButton(onClick = onDelete) {
                     Icon(
                         Icons.Filled.Delete,
-                        contentDescription = "Удалить",
+                        contentDescription = stringResource(R.string.action_delete),
                         tint = MaterialTheme.colorScheme.error,
                     )
                 }
@@ -370,7 +381,7 @@ private fun EditableCategoryCard(
                     HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                     if (subCategories.isEmpty()) {
                         Text(
-                            text = "Нет подкатегорий",
+                            text = stringResource(R.string.subcategories_empty),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(start = 36.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
@@ -392,14 +403,14 @@ private fun EditableCategoryCard(
                                 IconButton(onClick = { onEditSub(sub) }) {
                                     Icon(
                                         Icons.Filled.Edit,
-                                        contentDescription = "Редактировать",
+                                        contentDescription = stringResource(R.string.action_edit),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
                                 IconButton(onClick = { onDeleteSub(sub) }) {
                                     Icon(
                                         Icons.Filled.Delete,
-                                        contentDescription = "Удалить",
+                                        contentDescription = stringResource(R.string.action_delete),
                                         tint = MaterialTheme.colorScheme.error,
                                     )
                                 }
@@ -412,7 +423,7 @@ private fun EditableCategoryCard(
                     ) {
                         Icon(Icons.Filled.Add, contentDescription = null)
                         Spacer(Modifier.width(4.dp))
-                        Text("Добавить подкатегорию")
+                        Text(stringResource(R.string.subcategory_add_action))
                     }
                 }
             }

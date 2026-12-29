@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -63,7 +64,11 @@ fun SpendingCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick),
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick,
+                onLongClickLabel = stringResource(R.string.spending_delete_action),
+            ),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface,
         ),
@@ -157,6 +162,39 @@ fun SpendingCard(
     }
 }
 
+/** Диалог подтверждения удаления расхода (долгое нажатие в списке и кнопка в шите). */
+@Composable
+fun DeleteSpendingDialog(
+    categoryName: String,
+    amountText: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.spending_delete_title)) },
+        text = {
+            Text(
+                stringResource(
+                    R.string.spending_delete_message,
+                    categoryName,
+                    amountText,
+                )
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(stringResource(R.string.spending_delete_confirm))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.spending_delete_dismiss))
+            }
+        },
+    )
+}
+
 /** Нижняя «панель суммы» с подписью «Итого за период» и крупной цифрой. */
 @Composable
 fun TotalBar(
@@ -202,7 +240,7 @@ fun AddSpendingFab(
     ) {
         Icon(
             imageVector = Icons.Filled.Add,
-            contentDescription = "Добавить расход",
+            contentDescription = stringResource(R.string.fab_add_spending),
         )
     }
 }

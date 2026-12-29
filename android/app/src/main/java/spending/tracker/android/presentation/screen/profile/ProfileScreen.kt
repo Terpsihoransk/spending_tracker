@@ -31,14 +31,18 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
+import spending.tracker.android.R
 import spending.tracker.android.presentation.theme.Primary
 import spending.tracker.android.presentation.theme.PrimaryContainer
 import spending.tracker.android.presentation.theme.Tertiary
@@ -54,11 +58,19 @@ fun ProfileScreen(
     val user = state.user
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
+    var pendingError by remember { mutableStateOf<Int?>(null) }
 
     LaunchedEffect(state.errorMessageRes) {
         state.errorMessageRes?.let { res ->
-            snackbarHostState.showSnackbar(context.getString(res))
+            pendingError = res
             viewModel.clearError()
+        }
+    }
+
+    LaunchedEffect(pendingError) {
+        pendingError?.let { res ->
+            snackbarHostState.showSnackbar(context.getString(res))
+            pendingError = null
         }
     }
 
@@ -66,7 +78,7 @@ fun ProfileScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text("Профиль") },
+                title = { Text(stringResource(R.string.profile_screen_title)) },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background,
                     titleContentColor = MaterialTheme.colorScheme.onSurface,
@@ -117,7 +129,7 @@ fun ProfileScreen(
                 }
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    text = user?.email ?: "Нет данных о пользователе",
+                    text = user?.email ?: stringResource(R.string.profile_no_user),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -138,12 +150,12 @@ fun ProfileScreen(
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(Modifier.width(8.dp))
-                    Text("Выйти")
+                    Text(stringResource(R.string.profile_logout))
                 }
 
                 Spacer(Modifier.height(16.dp))
                 Text(
-                    text = "Spending Tracker · MVP1",
+                    text = stringResource(R.string.profile_footer),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

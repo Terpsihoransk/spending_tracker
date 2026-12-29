@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.FilterList
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
@@ -54,6 +53,7 @@ import org.koin.androidx.compose.koinViewModel
 import spending.tracker.android.R
 import spending.tracker.android.domain.model.Spending
 import spending.tracker.android.presentation.components.AddSpendingFab
+import spending.tracker.android.presentation.components.DeleteSpendingDialog
 import spending.tracker.android.presentation.components.EmptyState
 import spending.tracker.android.presentation.components.PeriodFilter
 import spending.tracker.android.presentation.components.PeriodFilterChips
@@ -77,13 +77,22 @@ fun SpendingsScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
+    val noCategory = stringResource(R.string.spending_no_category)
     var showAddSheet by remember { mutableStateOf(false) }
     var pendingDelete by remember { mutableStateOf<Spending?>(null) }
+    var pendingError by remember { mutableStateOf<Int?>(null) }
 
     LaunchedEffect(state.errorMessageRes) {
         state.errorMessageRes?.let { res ->
-            snackbarHostState.showSnackbar(context.getString(res))
+            pendingError = res
             viewModel.clearError()
+        }
+    }
+
+    LaunchedEffect(pendingError) {
+        pendingError?.let { res ->
+            snackbarHostState.showSnackbar(context.getString(res))
+            pendingError = null
         }
     }
 
@@ -98,13 +107,13 @@ fun SpendingsScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text("Расходы") },
+                title = { Text(stringResource(R.string.spending_screen_title)) },
                 actions = {
                     Box {
                         IconButton(onClick = { showCategoryFilter = true }) {
                             Icon(
                                 imageVector = Icons.Default.FilterList,
-                                contentDescription = "Фильтр по категориям",
+                                contentDescription = stringResource(R.string.spending_filter_description),
                                 tint = if (state.selectedCategoryId != null)
                                     MaterialTheme.colorScheme.primary
                                 else
@@ -118,7 +127,7 @@ fun SpendingsScreen(
                             DropdownMenuItem(
                                 text = {
                                     Text(
-                                        text = "Все категории",
+                                        text = stringResource(R.string.spending_all_categories),
                                         color = if (state.selectedCategoryId == null)
                                             MaterialTheme.colorScheme.primary
                                         else
@@ -162,7 +171,7 @@ fun SpendingsScreen(
         },
         bottomBar = {
             TotalBar(
-                periodLabel = "Итого · ${state.period.title.lowercase()}",
+                periodLabel = stringResource(R.string.spending_total_period, state.period.title.lowercase()),
                 total = state.filteredTotal,
             )
         },
@@ -210,7 +219,7 @@ fun SpendingsScreen(
                             Spacer(Modifier.width(4.dp))
                             Text(
                                 text = state.customDateRange?.startDate?.format(displayDateFormatter)
-                                    ?: "Начало",
+                                    ?: stringResource(R.string.spending_period_start),
                             )
                         }
                         Text("—")
@@ -235,8 +244,8 @@ fun SpendingsScreen(
                 if (state.filteredSpendings.isEmpty()) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         EmptyState(
-                            title = "Здесь пока пусто",
-                            subtitle = "Нажмите «+» чтобы добавить первый расход",
+                            title = stringResource(R.string.spending_empty_title),
+                            subtitle = stringResource(R.string.spending_empty_subtitle),
                         )
                     }
                 } else {
@@ -250,7 +259,7 @@ fun SpendingsScreen(
                                 (spending.categoryId % CategoryColors.size).toInt()
                             SpendingCard(
                                 amount = spending.amount,
-                                categoryName = category?.name ?: "Без категории",
+                                categoryName = category?.name ?: noCategory,
                                 subCategoryName = spending.subCategoryName,
                                 description = spending.description,
                                 date = spending.date,
@@ -271,34 +280,14 @@ fun SpendingsScreen(
     }
 
     pendingDelete?.let { spending ->
-        val categoryName = state.categories[spending.categoryId]?.name ?: "Без категории"
-        AlertDialog(
-            onDismissRequest = { pendingDelete = null },
-            title = { Text(stringResource(R.string.spending_delete_title)) },
-            text = {
-                Text(
-                    stringResource(
-                        R.string.spending_delete_message,
-                        categoryName,
-                        formatMoney(spending.amount),
-                    )
-                )
+        DeleteSpendingDialog(
+            categoryName = state.categories[spending.categoryId]?.name ?: noCategory,
+            amountText = formatMoney(spending.amount),
+            onConfirm = {
+                viewModel.onDelete(spending.id)
+                pendingDelete = null
             },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        viewModel.onDelete(spending.id)
-                        pendingDelete = null
-                    },
-                ) {
-                    Text(stringResource(R.string.spending_delete_confirm))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingDelete = null }) {
-                    Text(stringResource(R.string.spending_delete_dismiss))
-                }
-            },
+            onDismiss = { pendingDelete = null },
         )
     }
 
@@ -370,12 +359,12 @@ private fun SpendingDatePickerDialog(
                     }
                 },
             ) {
-                Text("OK")
+                Text(stringResource(R.string.dialog_ok))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Отмена")
+                Text(stringResource(R.string.dialog_cancel))
             }
         },
     ) {

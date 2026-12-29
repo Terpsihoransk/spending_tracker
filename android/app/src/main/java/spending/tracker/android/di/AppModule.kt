@@ -52,6 +52,7 @@ import spending.tracker.android.presentation.screen.profile.ProfileViewModel
 import spending.tracker.android.presentation.screen.spendings.AddSpendingViewModel
 import spending.tracker.android.presentation.screen.spendings.SpendingsViewModel
 import spending.tracker.android.presentation.screen.summary.SummaryViewModel
+import spending.tracker.android.util.StringProvider
 
 val appModule = module {
     // --- Database ---
@@ -89,6 +90,7 @@ val appModule = module {
 
     // --- Preferences / Session ---
     single { SessionManager(androidContext()) }
+    single<StringProvider> { StringProvider { resId -> androidContext().getString(resId) } }
 
     // --- Network ---
     single { HttpClientFactory.create() }
@@ -104,7 +106,7 @@ val appModule = module {
             api = get(),
             syncStatusStore = get(),
             backgroundScope = get(named(APP_SCOPE)),
-            context = androidContext(),
+            strings = get(),
         )
     }
     single<CategoryRepository> { CategoryRepositoryImpl(get(), get(), get()) }

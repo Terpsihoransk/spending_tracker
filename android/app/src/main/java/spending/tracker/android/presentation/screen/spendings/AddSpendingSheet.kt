@@ -50,9 +50,12 @@ import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import spending.tracker.android.R
 import spending.tracker.android.domain.model.Category
 import spending.tracker.android.domain.model.SubCategory
+import spending.tracker.android.presentation.components.DeleteSpendingDialog
 import spending.tracker.android.util.formatDateDmYyyy
+import spending.tracker.android.util.formatMoney
 import spending.tracker.android.util.parseDateDmYyyy
 import java.time.LocalDate
 
@@ -76,6 +79,7 @@ fun AddSpendingSheet(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
+    var showDeleteConfirm by remember { mutableStateOf(false) }
 
     // При каждом открытии sheet в режиме редактирования — загружаем данные заново.
     LaunchedEffect(spendingId) {
@@ -169,14 +173,9 @@ fun AddSpendingSheet(
             ) {
                 // Левая часть: кнопка Удалить (только в режиме редактирования)
                 if (state.isEditMode) {
-                    TextButton(onClick = {
-                        viewModel.deleteSpending {
-                            scope.launch { sheetState.hide() }
-                            onDismiss()
-                        }
-                    }) {
+                    TextButton(onClick = { showDeleteConfirm = true }) {
                         Text(
-                            text = "Удалить",
+                            text = stringResource(R.string.dialog_delete),
                             color = MaterialTheme.colorScheme.error,
                         )
                     }
@@ -218,6 +217,25 @@ fun AddSpendingSheet(
                 }
             }
         }
+    }
+
+    if (showDeleteConfirm) {
+        val categoryName = state.categories.firstOrNull { it.id == state.selectedCategoryId }?.name
+            ?: stringResource(R.string.spending_no_category)
+        val amountText = state.amountInput.toBigDecimalOrNull()?.let(::formatMoney)
+            ?: state.amountInput
+        DeleteSpendingDialog(
+            categoryName = categoryName,
+            amountText = amountText,
+            onConfirm = {
+                showDeleteConfirm = false
+                viewModel.deleteSpending {
+                    scope.launch { sheetState.hide() }
+                    onDismiss()
+                }
+            },
+            onDismiss = { showDeleteConfirm = false },
+        )
     }
 }
 
