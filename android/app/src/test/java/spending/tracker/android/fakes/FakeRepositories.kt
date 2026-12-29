@@ -103,6 +103,14 @@ class FakeSpendingRepository : SpendingRepository {
 
     override suspend fun syncPendingSpendings(userEmail: String): Result<Unit> =
         Result.success(Unit)
+
+    var retryCalls = 0
+        private set
+
+    override suspend fun retrySpending(userEmail: String, localId: Long): Result<Unit> {
+        retryCalls++
+        return Result.success(Unit)
+    }
 }
 
 /** In-memory fake [CategoryRepository]. */
@@ -116,12 +124,14 @@ class FakeCategoryRepository : CategoryRepository {
     var refreshSubCategoriesCalls = 0
         private set
     var failAddCategoryWith: Throwable? = null
+    var failRefreshWith: Throwable? = null
 
     override fun observeCategories(userEmail: String): Flow<List<Category>> =
         categories.map { it[userEmail].orEmpty() }
 
     override suspend fun refreshCategories(userEmail: String): Result<Unit> {
         refreshCategoriesCalls++
+        failRefreshWith?.let { return Result.failure(it) }
         return Result.success(Unit)
     }
 

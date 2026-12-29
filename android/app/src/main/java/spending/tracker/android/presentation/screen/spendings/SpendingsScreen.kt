@@ -226,9 +226,11 @@ fun SpendingsScreen(
                                 description = spending.description,
                                 date = spending.date,
                                 accentColor = CategoryColors[colorIndex],
-                                isPending = spending.isPending,
+                                syncStatus = spending.syncStatus,
+                                lastError = spending.lastError,
                                 onClick = { editingSpendingId = spending.id },
                                 onLongClick = { viewModel.onDelete(spending.id) },
+                                onRetry = { viewModel.onRetry(spending.id) },
                                 modifier = Modifier.padding(vertical = 4.dp),
                             )
                         }

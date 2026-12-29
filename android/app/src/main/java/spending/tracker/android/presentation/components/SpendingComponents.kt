@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,13 +25,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import spending.tracker.android.R
+import spending.tracker.android.domain.model.SpendingSyncStatus
 import spending.tracker.android.util.formatMoney
 import spending.tracker.android.util.formatRelativeDate
 
@@ -45,9 +49,11 @@ fun SpendingCard(
     description: String?,
     date: LocalDate,
     accentColor: Color,
-    isPending: Boolean = false,
+    syncStatus: SpendingSyncStatus = SpendingSyncStatus.SYNCED,
+    lastError: String? = null,
     onClick: () -> Unit,
     onLongClick: () -> Unit = {},
+    onRetry: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Card(
@@ -96,12 +102,42 @@ fun SpendingCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (isPending) {
-                    Text(
+                when (syncStatus) {
+                    SpendingSyncStatus.PENDING -> Text(
                         text = stringResource(R.string.spending_pending_sync),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.error,
+                        color = MaterialTheme.colorScheme.tertiary,
                     )
+                    SpendingSyncStatus.SYNCING -> Text(
+                        text = stringResource(R.string.spending_syncing),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.outline,
+                    )
+                    SpendingSyncStatus.ERROR -> Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.spending_sync_error),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                            if (!lastError.isNullOrBlank()) {
+                                Text(
+                                    text = lastError,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.error,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                        TextButton(
+                            onClick = onRetry,
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                        ) {
+                            Text(text = stringResource(R.string.spending_retry))
+                        }
+                    }
+                    SpendingSyncStatus.SYNCED -> Unit
                 }
             }
 

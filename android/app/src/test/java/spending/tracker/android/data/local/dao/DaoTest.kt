@@ -338,6 +338,33 @@ class DaoTest {
     }
 
     @Test
+    fun spendingDao_pendingQueueExcludesErrorUntilRetry() = runTest {
+        val email = "u@x.y"
+        val pendingId = spendingDao.upsertSpending(
+            SpendingEntity(
+                localId = 0, amount = "10", categoryId = 1, categoryName = "", subCategoryId = null,
+                subCategoryName = null, date = "2025-01-01", description = null, userEmail = email,
+                clientId = "pending-1", syncStatus = SpendingSyncStatus.PENDING,
+            )
+        )
+        val errorId = spendingDao.upsertSpending(
+            SpendingEntity(
+                localId = 0, amount = "20", categoryId = 1, categoryName = "", subCategoryId = null,
+                subCategoryName = null, date = "2025-01-02", description = null, userEmail = email,
+                clientId = "error-1", syncStatus = SpendingSyncStatus.ERROR, lastError = "bad request",
+            )
+        )
+
+        assertEquals(listOf(pendingId), spendingDao.getPendingForUser(email).map { it.localId })
+
+        spendingDao.markForRetry(errorId, email)
+
+        assertEquals(listOf(pendingId, errorId), spendingDao.getPendingForUser(email).map { it.localId })
+        assertNull(spendingDao.getByLocalId(errorId)!!.lastError)
+        assertEquals(SpendingSyncStatus.PENDING, spendingDao.getByLocalId(errorId)!!.syncStatus)
+    }
+
+    @Test
     fun spendingDao_isolatedByUserEmail() = runTest {
         spendingDao.upsertSpending(syncedSpending(1, "a@a", "1", remoteId = 1))
         spendingDao.upsertSpending(syncedSpending(2, "b@b", "2", remoteId = 2))

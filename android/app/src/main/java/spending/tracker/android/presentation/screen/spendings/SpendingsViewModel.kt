@@ -20,6 +20,7 @@ import spending.tracker.android.domain.usecase.ObserveCurrentUserUseCase
 import spending.tracker.android.domain.usecase.ObserveSpendingsUseCase
 import spending.tracker.android.domain.usecase.RefreshCategoriesUseCase
 import spending.tracker.android.domain.usecase.RefreshSpendingsUseCase
+import spending.tracker.android.domain.usecase.RetrySpendingUseCase
 import spending.tracker.android.presentation.components.PeriodFilter
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -80,6 +81,7 @@ class SpendingsViewModel(
     private val observeCategories: ObserveCategoriesUseCase,
     private val refreshCategories: RefreshCategoriesUseCase,
     private val deleteSpending: DeleteSpendingUseCase,
+    private val retrySpending: RetrySpendingUseCase,
 ) : ViewModel() {
 
     private val period = MutableStateFlow(PeriodFilter.Today)
@@ -186,6 +188,13 @@ class SpendingsViewModel(
         viewModelScope.launch {
             val email = currentUserEmail.value ?: return@launch
             deleteSpending(email, id).onFailure { error.value = it.message }
+        }
+    }
+
+    fun onRetry(id: Long) {
+        viewModelScope.launch {
+            val email = currentUserEmail.value ?: return@launch
+            retrySpending(email, id).onFailure { error.value = it.message }
         }
     }
 }

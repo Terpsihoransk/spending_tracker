@@ -52,4 +52,7 @@ interface SpendingRepository {
 
     /** Отправить на бэкенд все локально сохранённые несинхронизированные расходы. */
     suspend fun syncPendingSpendings(userEmail: String): Result<Unit>
+
+    /** Вернуть в очередь запись, отклонённую сервером (статус ERROR), и запустить отправку. */
+    suspend fun retrySpending(userEmail: String, localId: Long): Result<Unit>
 }

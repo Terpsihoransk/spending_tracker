@@ -24,6 +24,7 @@ class SpendingUseCasesTest {
     private lateinit var add: AddSpendingUseCase
     private lateinit var update: UpdateSpendingUseCase
     private lateinit var delete: DeleteSpendingUseCase
+    private lateinit var retry: RetrySpendingUseCase
 
     private val email = "user@example.com"
 
@@ -35,6 +36,7 @@ class SpendingUseCasesTest {
         add = AddSpendingUseCase(repo)
         update = UpdateSpendingUseCase(repo)
         delete = DeleteSpendingUseCase(repo)
+        retry = RetrySpendingUseCase(repo)
     }
 
     @Test
@@ -161,6 +163,13 @@ class SpendingUseCasesTest {
             assertFalse(awaitItem().isEmpty())
             cancelAndIgnoreRemainingEvents()
         }
+    }
+
+    @Test
+    fun `RetrySpendingUseCase delegates to repository`() = runTest {
+        assertEquals(0, repo.retryCalls)
+        assertTrue(retry(email, 5L).isSuccess)
+        assertEquals(1, repo.retryCalls)
     }
 
     @Test
