@@ -10,6 +10,7 @@ import spending.tracker.android.data.remote.dto.SubCategoryResponse
 import spending.tracker.android.data.remote.dto.UserResponse
 import spending.tracker.android.domain.model.Category
 import spending.tracker.android.domain.model.Spending
+import spending.tracker.android.domain.model.SpendingSyncStatus
 import spending.tracker.android.domain.model.SubCategory
 import spending.tracker.android.domain.model.User
 import java.math.BigDecimal
@@ -48,10 +49,16 @@ fun SpendingResponse.toDomain() = Spending(
     date = date,
     description = description,
     userEmail = userEmail,
+    remoteId = id,
+    syncStatus = SpendingSyncStatus.SYNCED,
 )
 
-fun SpendingResponse.toEntity(synced: Boolean = true) = SpendingEntity(
-    id = id,
+fun SpendingResponse.toEntity(
+    localId: Long = 0,
+    syncStatus: SpendingSyncStatus = SpendingSyncStatus.SYNCED,
+    clientId: String = this.clientId.orEmpty(),
+) = SpendingEntity(
+    localId = localId,
     amount = amount, // уже строка от бэка
     categoryId = categoryId,
     categoryName = categoryName,
@@ -60,11 +67,14 @@ fun SpendingResponse.toEntity(synced: Boolean = true) = SpendingEntity(
     date = date.toIsoString(),
     description = description,
     userEmail = userEmail,
-    synced = synced,
+    remoteId = id,
+    clientId = clientId,
+    syncStatus = syncStatus,
+    lastError = null,
 )
 
 fun SpendingEntity.toDomain() = Spending(
-    id = id,
+    id = localId,
     amount = amount.parseAmount(),
     categoryId = categoryId,
     categoryName = categoryName,
@@ -73,10 +83,14 @@ fun SpendingEntity.toDomain() = Spending(
     date = date.toLocalDate(),
     description = description,
     userEmail = userEmail,
+    remoteId = remoteId,
+    syncStatus = syncStatus,
 )
 
-fun Spending.toEntity(synced: Boolean = true) = SpendingEntity(
-    id = id,
+fun Spending.toEntity(
+    syncStatus: SpendingSyncStatus = this.syncStatus,
+) = SpendingEntity(
+    localId = id,
     amount = amount.toPlainString(),
     categoryId = categoryId,
     categoryName = categoryName,
@@ -85,7 +99,8 @@ fun Spending.toEntity(synced: Boolean = true) = SpendingEntity(
     date = date.toIsoString(),
     description = description,
     userEmail = userEmail,
-    synced = synced,
+    remoteId = remoteId,
+    syncStatus = syncStatus,
 )
 
 // ============ Category ============

@@ -21,6 +21,7 @@ import spending.tracker.android.data.local.entity.CategoryEntity
 import spending.tracker.android.data.local.entity.SpendingEntity
 import spending.tracker.android.data.local.entity.SubCategoryEntity
 import spending.tracker.android.data.local.entity.UserEntity
+import spending.tracker.android.domain.model.SpendingSyncStatus
 
 /**
  * Интеграционные тесты Room-DAO через in-memory БД на JVM (Robolectric).
@@ -153,70 +154,193 @@ class DaoTest {
 
     // ---------- SpendingDao ----------
 
+    private fun syncedSpending(
+        localId: Long,
+        email: String = "u@x.y",
+        amount: String = "100",
+        date: String = "2025-01-01",
+        remoteId: Long? = localId,
+    ) = SpendingEntity(
+        localId = localId,
+        amount = amount,
+        categoryId = 1,
+        categoryName = "Food",
+        subCategoryId = null,
+        subCategoryName = null,
+        date = date,
+        description = null,
+        userEmail = email,
+        remoteId = remoteId,
+        clientId = "c-$localId",
+        syncStatus = SpendingSyncStatus.SYNCED,
+    )
+
+    @Test
+    fun spendingDao_syncForUser_keepsPendingAndRemovesMissingSynced() = runTest {
+        val email = "u@x.y"
+        val pending = SpendingEntity(
+            localId = 0, amount = "50", categoryId = 1, categoryName = "", subCategoryId = null,
+            subCategoryName = null, date = "2025-02-02", description = null, userEmail = email,
+            clientId = "pending-2", syncStatus = SpendingSyncStatus.PENDING,
+        )
+        val pendingId = spendingDao.upsertSpending(pending)
+        spendingDao.upsertSpending(syncedSpending(100, email))
+        spendingDao.syncForUser(email, emptyList())
+        val left = spendingDao.observeSpendings(email).first()
+        assertEquals(1, left.size)
+        assertEquals(pendingId, left[0].localId)
+        assertEquals(SpendingSyncStatus.PENDING, left[0].syncStatus)
+    }
+
     @Test
     fun spendingDao_upsertAndObserve_ordersByDateDesc() = runTest {
         val email = "u@x.y"
-        spendingDao.upsertSpending(
-            SpendingEntity(
-                id = 1, amount = "100", categoryId = 1, categoryName = "Food",
-                subCategoryId = null, subCategoryName = null,
-                date = "2025-01-01", description = null, userEmail = email, synced = true,
-            ),
-        )
-        spendingDao.upsertSpending(
-            SpendingEntity(
-                id = 2, amount = "200", categoryId = 1, categoryName = "Food",
-                subCategoryId = null, subCategoryName = null,
-                date = "2025-02-01", description = null, userEmail = email, synced = true,
-            ),
-        )
+        spendingDao.upsertSpending(syncedSpending(1, email, "100", "2025-01-01"))
+        spendingDao.upsertSpending(syncedSpending(2, email, "200", "2025-02-01"))
         val list = spendingDao.observeSpendings(email).first()
         // Более новая дата 2025-02-01 должна идти первой.
-        assertEquals(2L, list[0].id)
-        assertEquals(1L, list[1].id)
+        assertEquals(2L, list[0].localId)
+        assertEquals(1L, list[1].localId)
     }
 
     @Test
     fun spendingDao_syncForUser_removesOldSpendings() = runTest {
         val email = "u@x.y"
-        spendingDao.upsertSpending(
+        spendingDao.upsertSpending(syncedSpending(1, email, date = "2025-01-01"))
+        spendingDao.syncForUser(
+            email,
+            listOf(syncedSpending(99, email, amount = "10", date = "2025-03-01")),
+        )
+        val list = spendingDao.observeSpendings(email).first()
+        assertEquals(1, list.size)
+        assertEquals(99L, list[0].remoteId)
+    }
+
+    @Test
+    fun spendingDao_syncForUser_keepsPendingSpendings() = runTest {
+        val email = "u@x.y"
+        val pending = SpendingEntity(
+            localId = 0,
+            amount = "50",
+            categoryId = 1,
+            categoryName = "Food",
+            subCategoryId = null,
+            subCategoryName = null,
+            date = "2025-02-02",
+            description = "offline",
+            userEmail = email,
+            remoteId = null,
+            clientId = "pending-1",
+            syncStatus = SpendingSyncStatus.PENDING,
+        )
+        val pendingId = spendingDao.upsertSpending(pending)
+        spendingDao.upsertSpending(syncedSpending(100, email))
+
+        spendingDao.syncForUser(
+            email,
+            listOf(syncedSpending(99, email, amount = "10", date = "2025-03-01")),
+        )
+
+        val list = spendingDao.observeSpendings(email).first()
+        assertEquals(2, list.size)
+        val keptPending = list.first { it.localId == pendingId }
+        assertEquals(SpendingSyncStatus.PENDING, keptPending.syncStatus)
+        assertEquals("50", keptPending.amount)
+        assertEquals("pending-1", keptPending.clientId)
+        // старый synced удалён, новый synced добавлен
+        assertEquals(listOf(99L), list.filter { it.syncStatus == SpendingSyncStatus.SYNCED }.map { it.remoteId })
+    }
+
+    @Test
+    fun spendingDao_syncForUser_doesNotOverwritePendingByClientId() = runTest {
+        val email = "u@x.y"
+        val pendingId = spendingDao.upsertSpending(
             SpendingEntity(
-                id = 1, amount = "100", categoryId = 1, categoryName = "Food",
-                subCategoryId = null, subCategoryName = null,
-                date = "2025-01-01", description = null, userEmail = email, synced = true,
-            ),
+                localId = 0,
+                amount = "50",
+                categoryId = 1,
+                categoryName = "",
+                subCategoryId = null,
+                subCategoryName = null,
+                date = "2025-02-02",
+                description = null,
+                userEmail = email,
+                clientId = "same-client",
+                syncStatus = SpendingSyncStatus.PENDING,
+            )
         )
         spendingDao.syncForUser(
             email,
             listOf(
                 SpendingEntity(
-                    id = 99, amount = "10", categoryId = 1, categoryName = "Food",
-                    subCategoryId = null, subCategoryName = null,
-                    date = "2025-03-01", description = null, userEmail = email, synced = true,
-                ),
+                    localId = 0,
+                    amount = "999",
+                    categoryId = 1,
+                    categoryName = "Food",
+                    subCategoryId = null,
+                    subCategoryName = null,
+                    date = "2025-03-01",
+                    description = null,
+                    userEmail = email,
+                    remoteId = 77,
+                    clientId = "same-client",
+                    syncStatus = SpendingSyncStatus.SYNCED,
+                )
+            ),
+        )
+        val local = spendingDao.getByLocalId(pendingId)!!
+        assertEquals(SpendingSyncStatus.PENDING, local.syncStatus)
+        assertEquals("50", local.amount)
+    }
+
+    @Test
+    fun spendingDao_pendingQueueOrderAndReplaceWithSynced() = runTest {
+        val email = "u@x.y"
+        val localId = spendingDao.upsertSpending(
+            SpendingEntity(
+                localId = 0,
+                amount = "50",
+                categoryId = 1,
+                categoryName = "",
+                subCategoryId = null,
+                subCategoryName = null,
+                date = "2025-02-02",
+                description = null,
+                userEmail = email,
+                clientId = "client-1",
+                syncStatus = SpendingSyncStatus.PENDING,
+            )
+        )
+        assertEquals(listOf(localId), spendingDao.getPendingForUser(email).map { it.localId })
+        spendingDao.replaceWithSynced(
+            localId,
+            SpendingEntity(
+                localId = 0,
+                amount = "50",
+                categoryId = 1,
+                categoryName = "Food",
+                subCategoryId = null,
+                subCategoryName = null,
+                date = "2025-02-02",
+                description = null,
+                userEmail = email,
+                remoteId = 500,
+                clientId = "client-1",
+                syncStatus = SpendingSyncStatus.SYNCED,
             ),
         )
         val list = spendingDao.observeSpendings(email).first()
         assertEquals(1, list.size)
-        assertEquals(99L, list[0].id)
+        assertEquals(localId, list[0].localId)
+        assertEquals(500L, list[0].remoteId)
+        assertEquals(SpendingSyncStatus.SYNCED, list[0].syncStatus)
+        assertTrue(spendingDao.getPendingForUser(email).isEmpty())
     }
 
     @Test
     fun spendingDao_isolatedByUserEmail() = runTest {
-        spendingDao.upsertSpending(
-            SpendingEntity(
-                id = 1, amount = "1", categoryId = 1, categoryName = "C",
-                subCategoryId = null, subCategoryName = null,
-                date = "2025-01-01", description = null, userEmail = "a@a", synced = true,
-            ),
-        )
-        spendingDao.upsertSpending(
-            SpendingEntity(
-                id = 2, amount = "2", categoryId = 1, categoryName = "C",
-                subCategoryId = null, subCategoryName = null,
-                date = "2025-01-01", description = null, userEmail = "b@b", synced = true,
-            ),
-        )
+        spendingDao.upsertSpending(syncedSpending(1, "a@a", "1", remoteId = 1))
+        spendingDao.upsertSpending(syncedSpending(2, "b@b", "2", remoteId = 2))
         assertEquals(1, spendingDao.observeSpendings("a@a").first().size)
         assertEquals(1, spendingDao.observeSpendings("b@b").first().size)
         assertEquals(0, spendingDao.observeSpendings("c@c").first().size)
@@ -225,13 +349,7 @@ class DaoTest {
     @Test
     fun spendingDao_deleteSpending() = runTest {
         val email = "u@x.y"
-        spendingDao.upsertSpending(
-            SpendingEntity(
-                id = 1, amount = "10", categoryId = 1, categoryName = "C",
-                subCategoryId = null, subCategoryName = null,
-                date = "2025-01-01", description = null, userEmail = email, synced = true,
-            ),
-        )
+        spendingDao.upsertSpending(syncedSpending(1, email, "10"))
         spendingDao.deleteSpending(1)
         assertTrue(spendingDao.observeSpendings(email).first().isEmpty())
     }
@@ -246,9 +364,10 @@ class DaoTest {
         categoryDao.upsertSubCategory(SubCategoryEntity(10, "Pizza", 1))
         spendingDao.upsertSpending(
             SpendingEntity(
-                id = 1, amount = "50", categoryId = 1, categoryName = "Food",
+                localId = 1, amount = "50", categoryId = 1, categoryName = "Food",
                 subCategoryId = 10, subCategoryName = "Pizza",
-                date = "2025-01-01", description = "Lunch", userEmail = email, synced = true,
+                date = "2025-01-01", description = "Lunch", userEmail = email,
+                remoteId = 1, clientId = "c-1",
             ),
         )
 

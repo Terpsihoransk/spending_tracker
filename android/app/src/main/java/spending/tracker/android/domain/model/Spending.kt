@@ -13,4 +13,10 @@ data class Spending(
     val date: LocalDate,
     val description: String?,
     val userEmail: String,
-)
+    val remoteId: Long? = null,
+    val syncStatus: SpendingSyncStatus = SpendingSyncStatus.SYNCED,
+) {
+    /** Запись сохранена локально и ещё не подтверждена сервером. */
+    val isPending: Boolean
+        get() = syncStatus != SpendingSyncStatus.SYNCED
+}

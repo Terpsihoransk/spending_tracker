@@ -39,6 +39,12 @@ public class SpendingDataService {
                 .orElseThrow(() -> new ResourceNotFoundException("Spending", "id", id));
     }
 
+    @Transactional(readOnly = true)
+    public java.util.Optional<SpendingModel> findByUserIdAndClientId(Long userId, String clientId) {
+        return spendingRepository.findByUser_IdAndClientId(userId, clientId)
+                .map(spendingMapper::toModel);
+    }
+
     @Transactional
     public SpendingModel save(SpendingModel spendingModel, Long userId) {
         var spending = spendingMapper.toEntity(spendingModel);

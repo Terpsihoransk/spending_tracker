@@ -49,4 +49,7 @@ interface SpendingRepository {
 
     /** Удалить расход по id (сеть + локальный кэш). */
     suspend fun deleteSpending(userEmail: String, id: Long): Result<Unit>
+
+    /** Отправить на бэкенд все локально сохранённые несинхронизированные расходы. */
+    suspend fun syncPendingSpendings(userEmail: String): Result<Unit>
 }

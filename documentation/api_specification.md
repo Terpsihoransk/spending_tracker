@@ -321,7 +321,8 @@ Email валидируется через `ValidEmailHeader` аннотацие�
     "subcategoryName": "Restaurants",
     "date": "2024-01-15",
     "description": "Lunch at restaurant",
-    "userEmail": "user@example.com"
+    "userEmail": "user@example.com",
+    "clientId": null
   }
 ]
 ```
@@ -369,11 +370,15 @@ Email валидируется через `ValidEmailHeader` аннотацие�
   "amount": 150.00,
   "categoryId": 1,
   "subcategoryId": 2,
-  "description": "Lunch at restaurant"
+  "description": "Lunch at restaurant",
+  "date": "2025-02-03",
+  "clientId": "3f1c9a7e-2b4d-4f1a-9c3e-7d2a1b0c4e5f"
 }
 ```
 
-**Примечание**: Поле `date` не передаётся — устанавливается автоматически как текущая дата сервера.
+**Примечания**:
+- Поле `date` опционально: если не передано — устанавливается текущая дата сервера (онлайн-создание). Офлайн-клиент передаёт дату создания расхода.
+- Поле `clientId` опционально: клиентский UUID для идемпотентности. Повторный `POST` с тем же `clientId` того же пользователя не создаёт дубликат, а возвращает уже созданную запись (200 OK).
 
 **Response** — [`SpendingResponse`](../backend/src/main/java/spending/tracker/backend/dto/SpendingResponse.java) (200 OK):
 ```json
@@ -384,9 +389,10 @@ Email валидируется через `ValidEmailHeader` аннотацие�
   "categoryName": "Food",
   "subcategoryId": 2,
   "subcategoryName": "Restaurants",
-  "date": "2024-01-15",
+  "date": "2025-02-03",
   "description": "Lunch at restaurant",
-  "userEmail": "user@example.com"
+  "userEmail": "user@example.com",
+  "clientId": "3f1c9a7e-2b4d-4f1a-9c3e-7d2a1b0c4e5f"
 }
 ```
 
@@ -429,7 +435,8 @@ Email валидируется через `ValidEmailHeader` аннотацие�
   "subcategoryName": "Restaurants",
   "date": "2024-01-15",
   "description": "Updated description",
-  "userEmail": "user@example.com"
+  "userEmail": "user@example.com",
+  "clientId": null
 }
 ```
 

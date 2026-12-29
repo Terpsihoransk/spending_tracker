@@ -28,7 +28,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import spending.tracker.android.R
 import spending.tracker.android.util.formatMoney
 import spending.tracker.android.util.formatRelativeDate
 
@@ -43,6 +45,7 @@ fun SpendingCard(
     description: String?,
     date: LocalDate,
     accentColor: Color,
+    isPending: Boolean = false,
     onClick: () -> Unit,
     onLongClick: () -> Unit = {},
     modifier: Modifier = Modifier,
@@ -93,6 +96,13 @@ fun SpendingCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (isPending) {
+                    Text(
+                        text = stringResource(R.string.spending_pending_sync),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
             }
 
             Text(

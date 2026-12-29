@@ -10,5 +10,6 @@
     <include file="db/changelog/mvp1/V3__create_subcategories_table.xml"/>
     <include file="db/changelog/mvp1/V4__create_spendings_table.xml"/>
     <include file="db/changelog/mvp1/V5__drop_google_sheets_id_column.xml"/>
+    <include file="db/changelog/mvp1/V6__add_spending_client_id.xml"/>
 
 </databaseChangeLog>

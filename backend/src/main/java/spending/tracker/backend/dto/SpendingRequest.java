@@ -30,4 +30,7 @@ public class SpendingRequest {
 
     @Schema(description = "Spending date (optional, defaults to current date if not provided)", example = "2024-01-15", requiredMode = NOT_REQUIRED)
     private LocalDate date;
+
+    @Schema(description = "Client-side UUID for idempotent creation retries", example = "3f1c...", requiredMode = NOT_REQUIRED)
+    private String clientId;
 }

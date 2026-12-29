@@ -38,6 +38,9 @@ public class Spending {
 
     private String description;
 
+    /** Клиентский UUID для идемпотентной повторной отправки офлайн-расходов. */
+    private String clientId;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user;

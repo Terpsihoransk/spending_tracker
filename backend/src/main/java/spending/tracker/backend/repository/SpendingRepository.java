@@ -22,6 +22,9 @@ public interface SpendingRepository extends JpaRepository<Spending, Long> {
     @EntityGraph(attributePaths = {"user", "category", "subCategory"})
     Optional<Spending> findById(Long id);
 
+    @EntityGraph(attributePaths = {"user", "category", "subCategory"})
+    Optional<Spending> findByUser_IdAndClientId(Long userId, String clientId);
+
     boolean existsByCategory_Id(Long categoryId);
 
     boolean existsBySubCategory_Id(Long subCategoryId);

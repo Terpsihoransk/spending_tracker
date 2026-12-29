@@ -33,6 +33,7 @@ public interface SpendingMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "date", ignore = true)
+    @Mapping(target = "clientId", ignore = true)
     @Mapping(target = "userEmail", source = "userEmail")
     @Mapping(target = "categoryName", ignore = true)
     @Mapping(target = "subcategoryName", ignore = true)
