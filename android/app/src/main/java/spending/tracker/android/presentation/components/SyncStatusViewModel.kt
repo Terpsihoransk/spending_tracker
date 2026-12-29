@@ -21,8 +21,10 @@ class SyncStatusViewModel(store: SyncStatusStore) : ViewModel() {
         store.serverReachable,
     ) { syncing, reachable ->
         when {
-            syncing -> SyncIndicator.SYNCING
+            // OFFLINE важнее SYNCING: недоступность не должна маскироваться под синхронизацию.
             reachable == false -> SyncIndicator.OFFLINE
+            // SYNCING показываем только после подтверждённой связи с сервером.
+            syncing && reachable == true -> SyncIndicator.SYNCING
             else -> SyncIndicator.NONE
         }
     }.stateIn(

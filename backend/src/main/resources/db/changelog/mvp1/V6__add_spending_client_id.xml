@@ -5,6 +5,8 @@
                       http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
 
     <changeSet id="1" author="developer">
+        <validCheckSum>9:1adddbe903a817a07e85ea0343e875d8</validCheckSum>
+
         <preConditions onFail="MARK_RAN">
             <not>
                 <columnExists tableName="spendings" columnName="client_id"/>
@@ -14,6 +16,16 @@
         <addColumn tableName="spendings">
             <column name="client_id" type="varchar(64)"/>
         </addColumn>
+    </changeSet>
+
+    <!-- Индекс вынесен в отдельный changeset: если колонка уже была, а индекса нет,
+         предшествующий MARK_RAN не должен пропускать его создание. -->
+    <changeSet id="2" author="developer">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists tableName="spendings" indexName="idx_spendings_user_client_id"/>
+            </not>
+        </preConditions>
 
         <createIndex
                 indexName="idx_spendings_user_client_id"

@@ -41,6 +41,7 @@ import spending.tracker.android.domain.usecase.ObserveSubCategoriesUseCase
 import spending.tracker.android.domain.usecase.RefreshCategoriesUseCase
 import spending.tracker.android.domain.usecase.RefreshSpendingsUseCase
 import spending.tracker.android.domain.usecase.RefreshSubCategoriesUseCase
+import spending.tracker.android.domain.usecase.RetrySpendingUseCase
 import spending.tracker.android.domain.usecase.SyncUserUseCase
 import spending.tracker.android.domain.usecase.UpdateCategoryUseCase
 import spending.tracker.android.domain.usecase.UpdateSpendingUseCase
@@ -115,6 +116,7 @@ val appModule = module {
     factoryOf(::AddSpendingUseCase)
     factoryOf(::UpdateSpendingUseCase)
     factoryOf(::DeleteSpendingUseCase)
+    factoryOf(::RetrySpendingUseCase)
 
     // --- UseCases: Category ---
     factoryOf(::ObserveCategoriesUseCase)

@@ -85,6 +85,7 @@ fun SpendingEntity.toDomain() = Spending(
     userEmail = userEmail,
     remoteId = remoteId,
     syncStatus = syncStatus,
+    lastError = lastError,
 )
 
 fun Spending.toEntity(

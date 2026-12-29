@@ -1,6 +1,7 @@
 package spending.tracker.backend.service;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import spending.tracker.backend.dto.SpendingRequest;
@@ -57,8 +58,20 @@ public class SpendingService {
 
         var model = spendingMapper.toModel(spendingRequest, userEmail);
         model.setDate(spendingRequest.getDate() != null ? spendingRequest.getDate() : LocalDate.now());
-        var savedModel = spendingDataService.save(model, userModel.getId());
-        return spendingMapper.toDto(savedModel);
+        try {
+            var savedModel = spendingDataService.save(model, userModel.getId());
+            return spendingMapper.toDto(savedModel);
+        } catch (DataIntegrityViolationException e) {
+            // Гонка двух одновременных POST с одним clientId: второй упирается в уникальный
+            // индекс (user_id, client_id) и должен вернуть запись, созданную первым.
+            if (clientId != null && !clientId.isBlank()) {
+                var existing = spendingDataService.findByUserIdAndClientId(userModel.getId(), clientId);
+                if (existing.isPresent()) {
+                    return spendingMapper.toDto(existing.get());
+                }
+            }
+            throw e;
+        }
     }
 
     public SpendingResponse updateSpending(Long id, SpendingRequest spendingRequest, String userEmail) {

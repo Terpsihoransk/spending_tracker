@@ -48,10 +48,11 @@ object HttpClientFactory {
             // Разделяем таймауты для точной диагностики:
             // connect — TCP handshake (быстро падает, если порт недоступен).
             // socket — ожидание данных после установления соединения.
-            // request — общий таймаут на весь round-trip.
+            // request — общий таймаут на весь round-trip; равен connect, чтобы
+            // «молчащий» сервер не держал индикатор «Данные синхронизируются» минутами.
             connectTimeoutMillis = BuildConfig.HTTP_TIMEOUT_MS
             socketTimeoutMillis = BuildConfig.HTTP_TIMEOUT_MS * 3
-            requestTimeoutMillis = BuildConfig.HTTP_TIMEOUT_MS * 5
+            requestTimeoutMillis = BuildConfig.HTTP_TIMEOUT_MS
         }
 
         engine {

@@ -1,6 +1,7 @@
 package spending.tracker.android.presentation.screen.email
 
 import android.content.Context
+import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -10,6 +11,7 @@ import io.ktor.client.request.get
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -41,6 +43,7 @@ import java.io.IOException
 class EmailEntryViewModelTest {
 
     private val repo = FakeUserRepository()
+    private val viewModels = mutableListOf<EmailEntryViewModel>()
 
     @Before
     fun setUp() {
@@ -49,12 +52,17 @@ class EmailEntryViewModelTest {
 
     @After
     fun tearDown() {
+        // Отменяем корутины viewModelScope (сбор emailFlow в init), иначе тест может
+        // завершиться раньше их отмены и упасть нестабильно.
+        viewModels.forEach { it.viewModelScope.cancel() }
+        viewModels.clear()
         Dispatchers.resetMain()
     }
 
     private fun createViewModel(): EmailEntryViewModel {
         val context = ApplicationProvider.getApplicationContext<Context>()
         return EmailEntryViewModel(SyncUserUseCase(repo), SessionManager(context))
+            .also { viewModels += it }
     }
 
     @Test

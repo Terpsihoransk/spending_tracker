@@ -28,7 +28,7 @@ class SyncStatusViewModelTest {
     }
 
     @Test
-    fun `indicator shows offline when server unreachable and syncing while uploading`() = runTest {
+    fun `indicator prefers offline over syncing when server unreachable`() = runTest {
         val store = SyncStatusStore()
         val viewModel = SyncStatusViewModel(store)
         assertEquals(SyncIndicator.NONE, viewModel.indicator.value)
@@ -36,13 +36,30 @@ class SyncStatusViewModelTest {
         store.setServerReachable(false)
         assertEquals(SyncIndicator.OFFLINE, viewModel.indicator.value)
 
+        // Недоступность не маскируется под синхронизацию.
         store.setSyncing(true)
-        assertEquals(SyncIndicator.SYNCING, viewModel.indicator.value)
+        assertEquals(SyncIndicator.OFFLINE, viewModel.indicator.value)
 
         store.setSyncing(false)
         assertEquals(SyncIndicator.OFFLINE, viewModel.indicator.value)
 
         store.setServerReachable(true)
+        assertEquals(SyncIndicator.NONE, viewModel.indicator.value)
+        viewModel.viewModelScope.cancel()
+    }
+
+    @Test
+    fun `syncing is shown only after server reachability is confirmed`() = runTest {
+        val store = SyncStatusStore()
+        val viewModel = SyncStatusViewModel(store)
+
+        store.setSyncing(true)
+        assertEquals(SyncIndicator.NONE, viewModel.indicator.value)
+
+        store.setServerReachable(true)
+        assertEquals(SyncIndicator.SYNCING, viewModel.indicator.value)
+
+        store.setSyncing(false)
         assertEquals(SyncIndicator.NONE, viewModel.indicator.value)
         viewModel.viewModelScope.cancel()
     }

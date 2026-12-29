@@ -53,3 +53,9 @@ class DeleteSpendingUseCase(private val repository: SpendingRepository) {
     suspend operator fun invoke(userEmail: String, id: Long): Result<Unit> =
         repository.deleteSpending(userEmail, id)
 }
+
+/** Повторить отправку записи, отклонённой сервером. */
+class RetrySpendingUseCase(private val repository: SpendingRepository) {
+    suspend operator fun invoke(userEmail: String, id: Long): Result<Unit> =
+        repository.retrySpending(userEmail, id)
+}

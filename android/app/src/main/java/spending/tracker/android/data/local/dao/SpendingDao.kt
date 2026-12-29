@@ -23,11 +23,18 @@ interface SpendingDao {
     @Query("SELECT * FROM spendings WHERE userEmail = :userEmail AND remoteId = :remoteId LIMIT 1")
     suspend fun getByRemoteId(userEmail: String, remoteId: Long): SpendingEntity?
 
-    @Query("SELECT * FROM spendings WHERE userEmail = :userEmail AND syncStatus != 'SYNCED' ORDER BY localId ASC")
+    /**
+     * Очередь автоматической отправки. ERROR сюда не входит: отклонённую сервером запись
+     * не долбим по таймеру, повтор — только по кнопке «Повторить».
+     */
+    @Query("SELECT * FROM spendings WHERE userEmail = :userEmail AND syncStatus IN ('PENDING', 'SYNCING') ORDER BY localId ASC")
     suspend fun getPendingForUser(userEmail: String): List<SpendingEntity>
 
     @Query("UPDATE spendings SET syncStatus = :status, lastError = :error WHERE localId = :localId")
     suspend fun updateSyncStatus(localId: Long, status: SpendingSyncStatus, error: String?)
+
+    @Query("UPDATE spendings SET syncStatus = 'PENDING', lastError = NULL WHERE localId = :localId AND userEmail = :userEmail AND syncStatus = 'ERROR'")
+    suspend fun markForRetry(localId: Long, userEmail: String)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertSpending(spending: SpendingEntity): Long

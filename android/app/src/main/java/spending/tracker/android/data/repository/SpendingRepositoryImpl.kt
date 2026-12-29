@@ -1,7 +1,6 @@
 package spending.tracker.android.data.repository
 
 import android.util.Log
-import io.ktor.client.plugins.ResponseException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -21,6 +20,7 @@ import spending.tracker.android.util.toDomain
 import spending.tracker.android.util.toEntity
 import spending.tracker.android.util.toIsoString
 import spending.tracker.android.util.toLocalDate
+import java.io.IOException
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.UUID
@@ -224,10 +224,11 @@ class SpendingRepositoryImpl(
                         Log.w(TAG, "syncPending network failed localId=${local.localId}", e)
                         return@withLock Result.failure(e)
                     }
-                    // Сервер ответил ошибкой (4xx/5xx): сохраняем причину и идём дальше по очереди.
+                    // Ответ сервера с ошибкой (4xx/5xx) или иной несетевой сбой: сохраняем
+                    // причину, идём дальше по очереди; повтор только вручную.
                     dao.updateSyncStatus(local.localId, SpendingSyncStatus.ERROR, e.message)
                     syncStatusStore.setServerReachable(true)
-                    Log.w(TAG, "syncPending rejected localId=${local.localId}", e)
+                    Log.w(TAG, "syncPending failed localId=${local.localId}", e)
                 }
             }
             Result.success(Unit)
@@ -236,12 +237,25 @@ class SpendingRepositoryImpl(
         }
     }
 
+    override suspend fun retrySpending(userEmail: String, localId: Long): Result<Unit> = runCatching {
+        dao.markForRetry(localId, userEmail)
+        backgroundScope.launch { syncPendingSpendings(userEmail) }
+        Unit
+    }.onFailure { e ->
+        if (e is CancellationException) throw e
+        Log.w(TAG, "retrySpending(localId=$localId) failed", e)
+    }
+
     private fun recordFailure(e: Throwable) {
         syncStatusStore.setServerReachable(!e.isServerUnavailable())
     }
 
-    /** HTTP-ответ сервера (даже ошибочный) означает, что связь есть; недоступность — только сетевые сбои. */
-    private fun Throwable.isServerUnavailable(): Boolean = this !is ResponseException
+    /**
+     * Недоступность сервера — только сетевые сбои и таймауты ([IOException]).
+     * HTTP-ответ (даже ошибочный), ошибки сериализации и прочие сбои означают,
+     * что сервер отвечал или проблема не в связи.
+     */
+    private fun Throwable.isServerUnavailable(): Boolean = this is IOException
 
     private companion object {
         const val TAG = "SpendingRepository"

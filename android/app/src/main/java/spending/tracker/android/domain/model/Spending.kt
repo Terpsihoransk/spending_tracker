@@ -15,6 +15,7 @@ data class Spending(
     val userEmail: String,
     val remoteId: Long? = null,
     val syncStatus: SpendingSyncStatus = SpendingSyncStatus.SYNCED,
+    val lastError: String? = null,
 ) {
     /** Запись сохранена локально и ещё не подтверждена сервером. */
     val isPending: Boolean

@@ -11,6 +11,7 @@ import io.ktor.client.plugins.defaultRequest
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.content.TextContent
 import io.ktor.http.contentType
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
@@ -20,7 +21,10 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -289,5 +293,112 @@ class SpendingRepositoryImplTest {
         assertNotNull(first.lastError)
         assertEquals(SpendingSyncStatus.SYNCED, second.syncStatus)
         assertEquals(55L, second.remoteId)
+        // Отклонённая запись не попадает в автоочередь повтора.
+        assertTrue(dao.getPendingForUser(email).isEmpty())
+    }
+
+    @Test
+    fun `syncPending sends clientId in POST body`() = runTest {
+        val scope = CoroutineScope(SupervisorJob()).also { it.cancel() }
+        val bodies = mutableListOf<String>()
+        val engine = MockEngine { request ->
+            bodies += (request.body as TextContent).text
+            respond(
+                content = successResponse(123),
+                status = HttpStatusCode.OK,
+                headers = headersOf(HttpHeaders.ContentType, "application/json"),
+            )
+        }
+        val client = HttpClient(engine) {
+            expectSuccess = true
+            install(ContentNegotiation) {
+                json(Json { ignoreUnknownKeys = true; isLenient = true; encodeDefaults = true })
+            }
+            defaultRequest {
+                url("http://localhost/api/v1/")
+                contentType(ContentType.Application.Json)
+            }
+        }
+        val repo = SpendingRepositoryImpl(dao, SpendingApi(client), store, scope)
+
+        val created = repo.addSpending(email, BigDecimal("150.0"), 1, null, "lunch").getOrThrow()
+        val storedClientId = dao.getByLocalId(created.id)!!.clientId
+        assertTrue(storedClientId.isNotBlank())
+
+        val sync = repo.syncPendingSpendings(email)
+        assertTrue("sync failed: ${sync.exceptionOrNull()}", sync.isSuccess)
+        assertEquals(1, bodies.size)
+
+        val body = Json.parseToJsonElement(bodies.first()).jsonObject
+        assertEquals(storedClientId, body["clientId"]?.jsonPrimitive?.content)
+    }
+
+    @Test
+    fun `syncPending error is retried only manually`() = runTest {
+        val scope = CoroutineScope(SupervisorJob()).also { it.cancel() }
+        val localId = dao.upsertSpending(
+            SpendingEntity(
+                localId = 0, amount = "10", categoryId = 1, categoryName = "",
+                subCategoryId = null, subCategoryName = null, date = "2025-01-01",
+                description = null, userEmail = email, clientId = "retry-client",
+                syncStatus = SpendingSyncStatus.PENDING,
+            )
+        )
+        var calls = 0
+        val repo = createRepo(
+            handler = { _ ->
+                calls++
+                if (calls == 1) HttpStatusCode.BadRequest to """{"message":"deleted category"}"""
+                else HttpStatusCode.OK to successResponse(88, "retry-client")
+            },
+            scope = scope,
+        )
+
+        assertTrue(repo.syncPendingSpendings(email).isSuccess)
+        assertEquals(1, calls)
+        val failed = dao.getByLocalId(localId)!!
+        assertEquals(SpendingSyncStatus.ERROR, failed.syncStatus)
+        assertNotNull(failed.lastError)
+
+        // Автоматическая синхронизация не шлёт POST для ERROR.
+        assertTrue(repo.syncPendingSpendings(email).isSuccess)
+        assertEquals(1, calls)
+
+        // Ручной повтор возвращает запись в очередь и очищает причину.
+        assertTrue(repo.retrySpending(email, localId).isSuccess)
+        val requeued = dao.getByLocalId(localId)!!
+        assertEquals(SpendingSyncStatus.PENDING, requeued.syncStatus)
+        assertNull(requeued.lastError)
+
+        assertTrue(repo.syncPendingSpendings(email).isSuccess)
+        assertEquals(2, calls)
+        val synced = dao.getByLocalId(localId)!!
+        assertEquals(SpendingSyncStatus.SYNCED, synced.syncStatus)
+        assertEquals(88L, synced.remoteId)
+    }
+
+    @Test
+    fun `syncPending non-network failure marks error and keeps server reachable`() = runTest {
+        val scope = CoroutineScope(SupervisorJob()).also { it.cancel() }
+        val localId = dao.upsertSpending(
+            SpendingEntity(
+                localId = 0, amount = "10", categoryId = 1, categoryName = "",
+                subCategoryId = null, subCategoryName = null, date = "2025-01-01",
+                description = null, userEmail = email, clientId = "broken-client",
+                syncStatus = SpendingSyncStatus.PENDING,
+            )
+        )
+        val repo = createRepo(
+            handler = { throw SerializationException("bad json") },
+            scope = scope,
+        )
+
+        val result = repo.syncPendingSpendings(email)
+        assertTrue("sync failed: ${result.exceptionOrNull()}", result.isSuccess)
+        val row = dao.getByLocalId(localId)!!
+        assertEquals(SpendingSyncStatus.ERROR, row.syncStatus)
+        assertNotNull(row.lastError)
+        // Сбой не сетевой: сервер считаем доступным, запись уходит в ERROR.
+        assertEquals(true, store.serverReachable.value)
     }
 }
