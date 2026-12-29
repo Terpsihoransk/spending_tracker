@@ -24,7 +24,7 @@ import spending.tracker.android.domain.usecase.RefreshCategoriesUseCase
 import spending.tracker.android.domain.usecase.RefreshSpendingsUseCase
 import spending.tracker.android.domain.usecase.RetrySpendingUseCase
 import spending.tracker.android.presentation.components.PeriodFilter
-import java.io.IOException
+import spending.tracker.android.presentation.toUserMessageRes
 import java.time.DayOfWeek
 import java.time.LocalDate
 
@@ -145,10 +145,10 @@ class SpendingsViewModel(
             currentUserEmail.collect { email ->
                 if (email != null) {
                     refreshSpendings(email).onFailure {
-                        error.value = it.toUserMessage(R.string.error_refresh_spendings)
+                        error.value = it.toUserMessageRes(R.string.error_refresh_spendings)
                     }
                     refreshCategories(email).onFailure {
-                        error.value = it.toUserMessage(R.string.error_refresh_categories)
+                        error.value = it.toUserMessageRes(R.string.error_refresh_categories)
                     }
                 }
             }
@@ -183,11 +183,11 @@ class SpendingsViewModel(
             try {
                 val spendingsError = refreshSpendings(email).exceptionOrNull()
                 if (spendingsError != null) {
-                    error.value = spendingsError.toUserMessage(R.string.error_refresh_spendings)
+                    error.value = spendingsError.toUserMessageRes(R.string.error_refresh_spendings)
                     return@launch
                 }
                 refreshCategories(email).onFailure {
-                    error.value = it.toUserMessage(R.string.error_refresh_categories)
+                    error.value = it.toUserMessageRes(R.string.error_refresh_categories)
                 }
             } finally {
                 isRefreshing.value = false
@@ -199,7 +199,7 @@ class SpendingsViewModel(
         viewModelScope.launch {
             val email = currentUserEmail.value ?: return@launch
             deleteSpending(email, id).onFailure {
-                error.value = it.toUserMessage(R.string.error_delete_spending)
+                error.value = it.toUserMessageRes(R.string.error_delete_spending)
             }
         }
     }
@@ -208,13 +208,12 @@ class SpendingsViewModel(
         viewModelScope.launch {
             val email = currentUserEmail.value ?: return@launch
             retrySpending(email, id).onFailure {
-                error.value = it.toUserMessage(R.string.error_retry_spending)
+                error.value = it.toUserMessageRes(R.string.error_retry_spending)
             }
         }
     }
 
-    /** Сетевые сбои и таймауты — без технических деталей (URL, стек OkHttp/Ktor). */
-    @StringRes
-    private fun Throwable.toUserMessage(@StringRes fallback: Int): Int =
-        if (this is IOException) R.string.error_no_connection else fallback
+    fun clearError() {
+        error.value = null
+    }
 }

@@ -105,6 +105,36 @@ public class SpendingControllerTest extends BaseSpringBootTest {
 
     @Test
     @SneakyThrows
+    @DisplayName("должен вернуть структурированный код CATEGORY_NOT_FOUND при создании траты с несуществующей категорией")
+    public void testCreateSpending_categoryNotFound_structuredCode() {
+        testDataUtils.createUser("spending-no-category@example.com");
+        String spendingJson = "{\"amount\":10.00,\"categoryId\":999999}";
+        mockMvc.perform(post("/api/v1/spending")
+                        .header(X_USER_EMAIL_HEADER, "spending-no-category@example.com")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(spendingJson))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("CATEGORY_NOT_FOUND"));
+    }
+
+    @Test
+    @SneakyThrows
+    @DisplayName("должен вернуть RESOURCE_NOT_FOUND при создании траты с несуществующей подкатегорией")
+    public void testCreateSpending_subCategoryNotFound_genericCode() {
+        var user = testDataUtils.createUser("spending-no-subcategory@example.com");
+        var category = testDataUtils.createCategory(user, "Food");
+        String spendingJson = "{\"amount\":10.00,\"categoryId\":" + category.getId()
+                + ",\"subcategoryId\":999999}";
+        mockMvc.perform(post("/api/v1/spending")
+                        .header(X_USER_EMAIL_HEADER, "spending-no-subcategory@example.com")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(spendingJson))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("RESOURCE_NOT_FOUND"));
+    }
+
+    @Test
+    @SneakyThrows
     @DisplayName("должен обновить трату пользователя")
     public void testUpdateSpending() {
         var user = testDataUtils.createUser("update-test@example.com");

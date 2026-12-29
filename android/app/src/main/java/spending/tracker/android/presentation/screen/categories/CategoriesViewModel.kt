@@ -27,7 +27,7 @@ import spending.tracker.android.domain.usecase.RefreshCategoriesUseCase
 import spending.tracker.android.domain.usecase.RefreshSubCategoriesUseCase
 import spending.tracker.android.domain.usecase.UpdateCategoryUseCase
 import spending.tracker.android.domain.usecase.UpdateSubCategoryUseCase
-import java.io.IOException
+import spending.tracker.android.presentation.toUserMessageRes
 
 /** Пара «категория → её подкатегории» для UI. */
 data class CategoryWithSubs(
@@ -97,7 +97,7 @@ class CategoriesViewModel(
                 if (email != null) {
                     isLoading.value = true
                     refreshCategories(email)
-                        .onFailure { error.value = it.toUserMessage(R.string.error_refresh_categories) }
+                        .onFailure { error.value = it.toUserMessageRes(R.string.error_refresh_categories) }
                     isLoading.value = false
                 }
             }
@@ -115,7 +115,7 @@ class CategoriesViewModel(
             if (email != null) {
                 viewModelScope.launch {
                     refreshSubCategories(email, categoryId)
-                        .onFailure { error.value = it.toUserMessage(R.string.error_refresh_subcategories) }
+                        .onFailure { error.value = it.toUserMessageRes(R.string.error_refresh_subcategories) }
                 }
             }
             expanded.value + categoryId
@@ -128,7 +128,7 @@ class CategoriesViewModel(
         val email = userEmail.value ?: return
         viewModelScope.launch {
             addCategory(email, name)
-                .onFailure { error.value = it.toUserMessage(R.string.error_save_category) }
+                .onFailure { error.value = it.toUserMessageRes(R.string.error_save_category) }
         }
     }
 
@@ -136,7 +136,7 @@ class CategoriesViewModel(
         val email = userEmail.value ?: return
         viewModelScope.launch {
             updateCategory(email, id, name)
-                .onFailure { error.value = it.toUserMessage(R.string.error_save_category) }
+                .onFailure { error.value = it.toUserMessageRes(R.string.error_save_category) }
         }
     }
 
@@ -147,7 +147,7 @@ class CategoriesViewModel(
                 error.value = if (e.message?.contains("409") == true) {
                     R.string.error_category_in_use
                 } else {
-                    e.toUserMessage(R.string.error_delete_category)
+                    e.toUserMessageRes(R.string.error_delete_category)
                 }
             }
         }
@@ -159,7 +159,7 @@ class CategoriesViewModel(
         val email = userEmail.value ?: return
         viewModelScope.launch {
             addSubCategory(email, categoryId, name)
-                .onFailure { error.value = it.toUserMessage(R.string.error_save_subcategory) }
+                .onFailure { error.value = it.toUserMessageRes(R.string.error_save_subcategory) }
         }
     }
 
@@ -167,7 +167,7 @@ class CategoriesViewModel(
         val email = userEmail.value ?: return
         viewModelScope.launch {
             updateSubCategory(email, id, categoryId, name)
-                .onFailure { error.value = it.toUserMessage(R.string.error_save_subcategory) }
+                .onFailure { error.value = it.toUserMessageRes(R.string.error_save_subcategory) }
         }
     }
 
@@ -178,7 +178,7 @@ class CategoriesViewModel(
                 error.value = if (e.message?.contains("409") == true) {
                     R.string.error_subcategory_in_use
                 } else {
-                    e.toUserMessage(R.string.error_delete_subcategory)
+                    e.toUserMessageRes(R.string.error_delete_subcategory)
                 }
             }
         }
@@ -199,15 +199,10 @@ class CategoriesViewModel(
             try {
                 refreshCategories(email).getOrThrow()
             } catch (e: Exception) {
-                error.value = e.toUserMessage(R.string.error_refresh_categories)
+                error.value = e.toUserMessageRes(R.string.error_refresh_categories)
             } finally {
                 isRefreshing.value = false
             }
         }
     }
-
-    /** Сетевые сбои и таймауты — без технических деталей (URL, стек OkHttp/Ktor). */
-    @StringRes
-    private fun Throwable.toUserMessage(@StringRes fallback: Int): Int =
-        if (this is IOException) R.string.error_no_connection else fallback
 }

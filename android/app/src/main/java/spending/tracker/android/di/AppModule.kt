@@ -104,6 +104,7 @@ val appModule = module {
             api = get(),
             syncStatusStore = get(),
             backgroundScope = get(named(APP_SCOPE)),
+            context = androidContext(),
         )
     }
     single<CategoryRepository> { CategoryRepositoryImpl(get(), get(), get()) }

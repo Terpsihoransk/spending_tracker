@@ -78,3 +78,11 @@ data class SpendingResponse(
     val userEmail: String,
     val clientId: String? = null,
 )
+
+// ============ Error ============
+
+@Serializable
+internal data class ApiErrorResponse(
+    /** Код ошибки бэкенда, например CATEGORY_NOT_FOUND или RESOURCE_NOT_FOUND. */
+    val error: String? = null,
+)

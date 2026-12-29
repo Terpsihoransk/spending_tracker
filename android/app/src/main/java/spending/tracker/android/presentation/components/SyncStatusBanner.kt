@@ -3,6 +3,7 @@ package spending.tracker.android.presentation.components
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -38,11 +39,12 @@ fun SyncStatusBanner(
         SyncIndicator.NONE -> ""
     }
 
-    // Узел live region всегда смонтирован: TalkBack надёжнее озвучивает смену
-    // contentDescription, чем вставку нового узла в дерево семантики.
+    // Узел live region всегда смонтирован и имеет ненулевую высоту даже при NONE:
+    // узлы с нулевыми bounds TalkBack может не видеть в дереве доступности.
     Surface(
         modifier = modifier
             .fillMaxWidth()
+            .heightIn(min = 1.dp)
             .semantics {
                 liveRegion = LiveRegionMode.Polite
                 contentDescription = statusText

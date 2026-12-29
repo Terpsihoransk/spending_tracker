@@ -18,4 +18,21 @@
     <string name="error_save_subcategory">Не удалось сохранить подкатегорию</string>
     <string name="error_delete_subcategory">Не удалось удалить подкатегорию</string>
     <string name="error_subcategory_in_use">Подкатегория не была удалена</string>
+    <string name="spending_delete_title">Удалить расход?</string>
+    <string name="spending_delete_message">Расход «%1$s» на сумму %2$s будет удалён.</string>
+    <string name="spending_delete_confirm">Удалить</string>
+    <string name="spending_delete_dismiss">Отмена</string>
+    <string name="spending_error_rejected">Сервер отклонил расход</string>
+    <string name="spending_error_category_unavailable">Категория удалена или недоступна</string>
+    <string name="spending_error_server">Ошибка ответа сервера</string>
+    <string name="error_login_network">Не удалось подключиться к серверу. Проверьте подключение и попробуйте ещё раз.</string>
+    <string name="error_server_unavailable">Сервер недоступен. Попробуйте позже.</string>
+    <string name="error_login_failed">Не удалось войти. Попробуйте ещё раз.</string>
+    <string name="error_invalid_email">Введите корректный email</string>
+    <string name="error_load_spending">Не удалось загрузить расход</string>
+    <string name="error_create_category">Не удалось создать категорию</string>
+    <string name="error_create_subcategory">Не удалось создать подкатегорию</string>
+    <string name="error_fill_amount_and_category">Заполните сумму и категорию</string>
+    <string name="error_save_spending">Не удалось сохранить расход</string>
+    <string name="error_refresh_profile">Не удалось обновить данные профиля</string>
 </resources>

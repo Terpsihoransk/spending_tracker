@@ -26,6 +26,8 @@ class FakeSpendingRepository : SpendingRepository {
     var failAddWith: Throwable? = null
     var failUpdateWith: Throwable? = null
     var failDeleteWith: Throwable? = null
+    var deleteCalls = 0
+        private set
     var failRefreshWith: Throwable? = null
     var failRetryWith: Throwable? = null
 
@@ -92,6 +94,7 @@ class FakeSpendingRepository : SpendingRepository {
     }
 
     override suspend fun deleteSpending(userEmail: String, id: Long): Result<Unit> {
+        deleteCalls++
         failDeleteWith?.let { return Result.failure(it) }
         val current = state.value[userEmail].orEmpty()
         state.value += (userEmail to current.filterNot { it.id == id })

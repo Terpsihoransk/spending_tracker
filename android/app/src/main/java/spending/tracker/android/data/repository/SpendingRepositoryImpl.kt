@@ -1,5 +1,6 @@
 package spending.tracker.android.data.repository
 
+import android.content.Context
 import android.util.Log
 import io.ktor.client.plugins.ClientRequestException
 import io.ktor.client.plugins.ServerResponseException
@@ -11,8 +12,10 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import spending.tracker.android.R
 import spending.tracker.android.data.local.dao.SpendingDao
 import spending.tracker.android.data.local.entity.SpendingEntity
+import spending.tracker.android.data.remote.api.ApiErrorException
 import spending.tracker.android.data.remote.api.SpendingApi
 import spending.tracker.android.data.remote.dto.SpendingRequest
 import spending.tracker.android.data.sync.SyncStatusStore
@@ -33,6 +36,7 @@ class SpendingRepositoryImpl(
     private val api: SpendingApi,
     private val syncStatusStore: SyncStatusStore,
     private val backgroundScope: CoroutineScope,
+    private val context: Context,
 ) : SpendingRepository {
 
     private val refreshMutex = Mutex()
@@ -229,7 +233,7 @@ class SpendingRepositoryImpl(
                         dao.updateSyncStatus(
                             local.localId,
                             SpendingSyncStatus.PENDING,
-                            NETWORK_ERROR_MESSAGE,
+                            context.getString(R.string.error_no_connection),
                         )
                         syncStatusStore.setServerReachable(false)
                         Log.w(TAG, "syncPending network failed localId=${local.localId}", e)
@@ -274,26 +278,23 @@ class SpendingRepositoryImpl(
 
     /**
      * Короткая человекочитаемая причина для карточки вместо технического текста Ktor.
-     * Полный `e.message` остаётся в логе (`Log.w`).
+     * Полный `e.message` остаётся в логе (`Log.w`). Сетевые сбои сюда не попадают:
+     * они остаются `PENDING` и обрабатываются до вызова этого метода.
      */
     private fun Throwable.toUserMessage(): String = when (this) {
-        is ClientRequestException -> {
-            if (response.status == HttpStatusCode.NotFound && message?.contains("Category") == true) {
-                CATEGORY_UNAVAILABLE_MESSAGE
-            } else {
-                SERVER_REJECTED_MESSAGE
-            }
+        is ApiErrorException -> when {
+            status == HttpStatusCode.NotFound && errorCode == CATEGORY_NOT_FOUND ->
+                context.getString(R.string.spending_error_category_unavailable)
+            status.value in 400..499 -> context.getString(R.string.spending_error_rejected)
+            else -> context.getString(R.string.spending_error_server)
         }
-        is ServerResponseException -> SERVER_ERROR_MESSAGE
-        is IOException -> NETWORK_ERROR_MESSAGE
-        else -> SERVER_ERROR_MESSAGE
+        is ClientRequestException -> context.getString(R.string.spending_error_rejected)
+        is ServerResponseException -> context.getString(R.string.spending_error_server)
+        else -> context.getString(R.string.spending_error_server)
     }
 
     private companion object {
         const val TAG = "SpendingRepository"
-        const val NETWORK_ERROR_MESSAGE = "Нет связи с сервером"
-        const val SERVER_REJECTED_MESSAGE = "Сервер отклонил расход"
-        const val CATEGORY_UNAVAILABLE_MESSAGE = "Категория удалена или недоступна"
-        const val SERVER_ERROR_MESSAGE = "Ошибка ответа сервера"
+        const val CATEGORY_NOT_FOUND = "CATEGORY_NOT_FOUND"
     }
 }
