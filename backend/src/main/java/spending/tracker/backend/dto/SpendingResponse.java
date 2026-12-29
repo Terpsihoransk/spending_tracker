@@ -38,4 +38,7 @@ public class SpendingResponse {
 
     @Schema(description = "User email", example = "user@example.com", requiredMode = REQUIRED)
     private String userEmail;
+
+    @Schema(description = "Client-side UUID", example = "3f1c...", requiredMode = NOT_REQUIRED)
+    private String clientId;
 }

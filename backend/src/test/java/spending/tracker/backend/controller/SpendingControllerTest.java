@@ -52,6 +52,40 @@ public class SpendingControllerTest extends BaseSpringBootTest {
 
     @Test
     @SneakyThrows
+    @DisplayName("должен вернуть существующую трату при повторном POST с тем же clientId")
+    public void testCreateSpending_withSameClientId_isIdempotent() {
+        var user = testDataUtils.createUser("spending-idempotent@example.com");
+        var category = testDataUtils.createCategory(user, "Food");
+        Long categoryId = category.getId();
+
+        String spendingJson = "{\"amount\":150.50,\"categoryId\":" + categoryId
+                + ",\"description\":\"Offline\",\"date\":\"2025-02-03\",\"clientId\":\"client-uuid-1\"}";
+
+        mockMvc.perform(post("/api/v1/spending")
+                        .header(X_USER_EMAIL_HEADER, "spending-idempotent@example.com")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(spendingJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.clientId").value("client-uuid-1"))
+                .andExpect(jsonPath("$.date").value("2025-02-03"));
+
+        Long firstId = testDataUtils.findSpendingIdByClientId(user.getId(), "client-uuid-1");
+
+        mockMvc.perform(post("/api/v1/spending")
+                        .header(X_USER_EMAIL_HEADER, "spending-idempotent@example.com")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(spendingJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(firstId));
+
+        mockMvc.perform(get("/api/v1/spending")
+                        .header(X_USER_EMAIL_HEADER, "spending-idempotent@example.com"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1));
+    }
+
+    @Test
+    @SneakyThrows
     @DisplayName("должен обновить трату пользователя")
     public void testUpdateSpending() {
         var user = testDataUtils.createUser("update-test@example.com");

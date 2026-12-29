@@ -100,6 +100,9 @@ class FakeSpendingRepository : SpendingRepository {
         return spending?.let { Result.success(it) }
             ?: Result.failure(NoSuchElementException("spending $id not found"))
     }
+
+    override suspend fun syncPendingSpendings(userEmail: String): Result<Unit> =
+        Result.success(Unit)
 }
 
 /** In-memory fake [CategoryRepository]. */

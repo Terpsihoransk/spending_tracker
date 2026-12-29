@@ -46,8 +46,17 @@ public class SpendingService {
         var userModel = userDataService.findByEmail(userEmail)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
+        // Повторная отправка офлайн-расхода с тем же clientId возвращает уже созданную запись.
+        var clientId = spendingRequest.getClientId();
+        if (clientId != null && !clientId.isBlank()) {
+            var existing = spendingDataService.findByUserIdAndClientId(userModel.getId(), clientId);
+            if (existing.isPresent()) {
+                return spendingMapper.toDto(existing.get());
+            }
+        }
+
         var model = spendingMapper.toModel(spendingRequest, userEmail);
-        model.setDate(LocalDate.now());
+        model.setDate(spendingRequest.getDate() != null ? spendingRequest.getDate() : LocalDate.now());
         var savedModel = spendingDataService.save(model, userModel.getId());
         return spendingMapper.toDto(savedModel);
     }

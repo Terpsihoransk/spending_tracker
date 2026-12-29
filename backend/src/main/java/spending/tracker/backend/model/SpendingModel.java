@@ -15,4 +15,5 @@ public class SpendingModel {
     private LocalDate date;
     private String description;
     private String userEmail;
+    private String clientId;
 }

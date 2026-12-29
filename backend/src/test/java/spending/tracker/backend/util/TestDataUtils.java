@@ -71,4 +71,10 @@ public class TestDataUtils {
         spending.setDate(LocalDate.now());
         return spendingRepository.save(spending);
     }
+
+    public Long findSpendingIdByClientId(Long userId, String clientId) {
+        return spendingRepository.findByUser_IdAndClientId(userId, clientId)
+                .orElseThrow()
+                .getId();
+    }
 }

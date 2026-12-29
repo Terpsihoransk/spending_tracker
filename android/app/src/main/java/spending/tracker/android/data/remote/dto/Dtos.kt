@@ -59,6 +59,8 @@ data class SpendingRequest(
     /** Дата расхода. Проставляется явно при редактировании, чтобы не сбрасываться на сегодняшнюю. */
     @Serializable(with = LocalDateSerializer::class)
     val date: LocalDate? = null,
+    /** Клиентский UUID для идемпотентной повторной отправки. */
+    val clientId: String? = null,
 )
 
 @Serializable
@@ -74,4 +76,5 @@ data class SpendingResponse(
     val date: LocalDate,
     val description: String? = null,
     val userEmail: String,
+    val clientId: String? = null,
 )

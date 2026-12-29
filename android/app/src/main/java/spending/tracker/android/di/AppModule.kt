@@ -1,10 +1,14 @@
 package spending.tracker.android.di
 
 import androidx.room.Room
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import spending.tracker.android.data.local.database.AppDatabase
 import spending.tracker.android.data.local.prefs.SessionManager
@@ -16,6 +20,9 @@ import spending.tracker.android.data.remote.api.UserApi
 import spending.tracker.android.data.repository.CategoryRepositoryImpl
 import spending.tracker.android.data.repository.SpendingRepositoryImpl
 import spending.tracker.android.data.repository.UserRepositoryImpl
+import spending.tracker.android.data.sync.SyncManager
+import spending.tracker.android.data.sync.SyncStatusStore
+import spending.tracker.android.presentation.components.SyncStatusViewModel
 import spending.tracker.android.domain.repository.CategoryRepository
 import spending.tracker.android.domain.repository.SpendingRepository
 import spending.tracker.android.domain.repository.UserRepository
@@ -53,14 +60,31 @@ val appModule = module {
             AppDatabase::class.java,
             AppDatabase.DATABASE_NAME,
         )
-            // Пока MVP: при смене схемы (email-identity, категории/подкатегории)
-            // безопасно пересоздаём БД, т.к. источник истины — backend.
+            // 4 -> 5 сохраняет локальные расходы и pending-записи.
+            .addMigrations(AppDatabase.MIGRATION_4_5)
+            // Страховка для более старых/неизвестных схем MVP.
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
     }
     single { get<AppDatabase>().spendingDao() }
     single { get<AppDatabase>().categoryDao() }
     single { get<AppDatabase>().userDao() }
+
+    // --- App scope / sync ---
+    single<CoroutineScope>(named(APP_SCOPE)) {
+        CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    }
+    single { SyncStatusStore() }
+    single {
+        SyncManager(
+            context = androidContext(),
+            userDao = get(),
+            spendingDao = get(),
+            spendingRepository = get(),
+            syncStatusStore = get(),
+            scope = get(named(APP_SCOPE)),
+        )
+    }
 
     // --- Preferences / Session ---
     single { SessionManager(androidContext()) }
@@ -73,7 +97,14 @@ val appModule = module {
     single { UserApi(get()) }
 
     // --- Repositories ---
-    single<SpendingRepository> { SpendingRepositoryImpl(get(), get()) }
+    single<SpendingRepository> {
+        SpendingRepositoryImpl(
+            dao = get(),
+            api = get(),
+            syncStatusStore = get(),
+            backgroundScope = get(named(APP_SCOPE)),
+        )
+    }
     single<CategoryRepository> { CategoryRepositoryImpl(get(), get(), get()) }
     single<UserRepository> { UserRepositoryImpl(get(), get(), get(), get()) }
 
@@ -124,6 +155,9 @@ val appModule = module {
     }
     viewModelOf(::CategoriesViewModel)
     viewModelOf(::SummaryViewModel)
+    viewModelOf(::SyncStatusViewModel)
     viewModel { ProfileViewModel(get(), get(), get(), get(), get(), get()) }
     viewModel { EmailEntryViewModel(get(), get()) }
 }
+
+private const val APP_SCOPE = "appScope"
