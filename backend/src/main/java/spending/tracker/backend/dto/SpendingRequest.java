@@ -2,6 +2,7 @@ package spending.tracker.backend.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -31,6 +32,7 @@ public class SpendingRequest {
     @Schema(description = "Spending date (optional, defaults to current date if not provided)", example = "2024-01-15", requiredMode = NOT_REQUIRED)
     private LocalDate date;
 
-    @Schema(description = "Client-side UUID for idempotent creation retries", example = "3f1c...", requiredMode = NOT_REQUIRED)
+    @Size(max = 64, message = "clientId must be at most 64 characters")
+    @Schema(description = "Client-side UUID for idempotent creation retries (max 64 chars)", example = "3f1c...", maxLength = 64, requiredMode = NOT_REQUIRED)
     private String clientId;
 }

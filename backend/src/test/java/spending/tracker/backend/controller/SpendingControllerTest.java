@@ -86,6 +86,25 @@ public class SpendingControllerTest extends BaseSpringBootTest {
 
     @Test
     @SneakyThrows
+    @DisplayName("должен вернуть 400 при clientId длиннее 64 символов")
+    public void testCreateSpending_clientIdTooLong_validationError() {
+        var user = testDataUtils.createUser("spending-long-client@example.com");
+        var category = testDataUtils.createCategory(user, "Food");
+        String clientId = "a".repeat(65);
+
+        String spendingJson = "{\"amount\":10.00,\"categoryId\":" + category.getId()
+                + ",\"clientId\":\"" + clientId + "\"}";
+        mockMvc.perform(post("/api/v1/spending")
+                        .header(X_USER_EMAIL_HEADER, "spending-long-client@example.com")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(spendingJson))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.validationErrors.clientId").exists());
+    }
+
+    @Test
+    @SneakyThrows
     @DisplayName("должен обновить трату пользователя")
     public void testUpdateSpending() {
         var user = testDataUtils.createUser("update-test@example.com");
