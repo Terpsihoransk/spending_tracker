@@ -1,6 +1,7 @@
 package spending.tracker.android.presentation.screen.categories
 
 import androidx.lifecycle.viewModelScope
+import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
@@ -15,6 +16,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import spending.tracker.android.R
+import spending.tracker.android.data.remote.api.ApiErrorException
 import spending.tracker.android.domain.usecase.AddCategoryUseCase
 import spending.tracker.android.domain.usecase.AddSubCategoryUseCase
 import spending.tracker.android.domain.usecase.DeleteCategoryUseCase
@@ -84,5 +86,31 @@ class CategoriesViewModelTest {
         val state = createViewModel().state.dropWhile { it.errorMessageRes == null }.first()
 
         assertEquals(R.string.error_refresh_categories, state.errorMessageRes)
+    }
+
+    @Test
+    fun `delete category conflict shows category in use message`() = runTest {
+        userRepo.syncUser(email)
+        categoryRepo.failDeleteWith =
+            ApiErrorException(HttpStatusCode.Conflict, "CATEGORY_IN_USE")
+        val vm = createViewModel()
+
+        vm.onDeleteCategory(1L)
+        val state = vm.state.dropWhile { it.errorMessageRes == null }.first()
+
+        assertEquals(R.string.error_category_in_use, state.errorMessageRes)
+    }
+
+    @Test
+    fun `delete subcategory conflict shows subcategory in use message`() = runTest {
+        userRepo.syncUser(email)
+        categoryRepo.failDeleteSubWith =
+            ApiErrorException(HttpStatusCode.Conflict, "SUBCATEGORY_IN_USE")
+        val vm = createViewModel()
+
+        vm.onDeleteSubCategory(1L)
+        val state = vm.state.dropWhile { it.errorMessageRes == null }.first()
+
+        assertEquals(R.string.error_subcategory_in_use, state.errorMessageRes)
     }
 }

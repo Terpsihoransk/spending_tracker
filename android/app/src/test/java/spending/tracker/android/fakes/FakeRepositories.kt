@@ -132,6 +132,8 @@ class FakeCategoryRepository : CategoryRepository {
         private set
     var failAddCategoryWith: Throwable? = null
     var failRefreshWith: Throwable? = null
+    var failDeleteWith: Throwable? = null
+    var failDeleteSubWith: Throwable? = null
 
     override fun observeCategories(userEmail: String): Flow<List<Category>> =
         categories.map { it[userEmail].orEmpty() }
@@ -161,6 +163,7 @@ class FakeCategoryRepository : CategoryRepository {
     }
 
     override suspend fun deleteCategory(userEmail: String, id: Long): Result<Unit> {
+        failDeleteWith?.let { return Result.failure(it) }
         val current = categories.value[userEmail].orEmpty()
         categories.value = categories.value + (userEmail to current.filterNot { it.id == id })
         return Result.success(Unit)
@@ -201,6 +204,7 @@ class FakeCategoryRepository : CategoryRepository {
     }
 
     override suspend fun deleteSubCategory(userEmail: String, id: Long): Result<Unit> {
+        failDeleteSubWith?.let { return Result.failure(it) }
         // Находим категорию, где лежит эта sub, и удаляем из неё.
         val updated = subCategories.value.mapValues { (_, list) -> list.filterNot { it.id == id } }
         subCategories.value = updated

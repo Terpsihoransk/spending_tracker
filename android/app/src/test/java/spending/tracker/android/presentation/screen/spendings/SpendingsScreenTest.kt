@@ -7,6 +7,7 @@ import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.semantics.SemanticsActions
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -83,12 +84,27 @@ class SpendingsScreenTest {
     @Test
     fun `refresh failure is shown in snackbar`() {
         spendingRepo.failRefreshWith = IOException("Connection refused")
-        composeRule.setContent { SpendingsScreen(viewModel = createViewModel()) }
+        val vm = createViewModel()
+        composeRule.setContent { SpendingsScreen(viewModel = vm) }
 
         composeRule.waitUntil(5_000) {
             composeRule.onAllNodes(hasText("Нет связи с сервером"))
                 .fetchSemanticsNodes().isNotEmpty()
         }
+        composeRule.waitUntil(5_000) { vm.state.value.errorMessageRes == null }
+        composeRule.onNodeWithText("Нет связи с сервером").assertIsDisplayed()
+    }
+
+    @Test
+    fun `long press action has delete label for accessibility`() {
+        composeRule.setContent { SpendingsScreen(viewModel = createViewModel()) }
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodes(hasText("Lunch", substring = true))
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+
+        val node = composeRule.onNodeWithText("Lunch", substring = true).fetchSemanticsNode()
+        assertEquals("Удалить расход", node.config[SemanticsActions.OnLongClick].label)
     }
 
     @Test

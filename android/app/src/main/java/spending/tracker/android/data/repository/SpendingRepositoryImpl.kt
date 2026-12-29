@@ -1,6 +1,5 @@
 package spending.tracker.android.data.repository
 
-import android.content.Context
 import android.util.Log
 import io.ktor.client.plugins.ClientRequestException
 import io.ktor.client.plugins.ServerResponseException
@@ -22,6 +21,7 @@ import spending.tracker.android.data.sync.SyncStatusStore
 import spending.tracker.android.domain.model.Spending
 import spending.tracker.android.domain.model.SpendingSyncStatus
 import spending.tracker.android.domain.repository.SpendingRepository
+import spending.tracker.android.util.StringProvider
 import spending.tracker.android.util.toDomain
 import spending.tracker.android.util.toEntity
 import spending.tracker.android.util.toIsoString
@@ -36,7 +36,7 @@ class SpendingRepositoryImpl(
     private val api: SpendingApi,
     private val syncStatusStore: SyncStatusStore,
     private val backgroundScope: CoroutineScope,
-    private val context: Context,
+    private val strings: StringProvider,
 ) : SpendingRepository {
 
     private val refreshMutex = Mutex()
@@ -233,7 +233,7 @@ class SpendingRepositoryImpl(
                         dao.updateSyncStatus(
                             local.localId,
                             SpendingSyncStatus.PENDING,
-                            context.getString(R.string.error_no_connection),
+                            strings.get(R.string.error_no_connection),
                         )
                         syncStatusStore.setServerReachable(false)
                         Log.w(TAG, "syncPending network failed localId=${local.localId}", e)
@@ -284,13 +284,13 @@ class SpendingRepositoryImpl(
     private fun Throwable.toUserMessage(): String = when (this) {
         is ApiErrorException -> when {
             status == HttpStatusCode.NotFound && errorCode == CATEGORY_NOT_FOUND ->
-                context.getString(R.string.spending_error_category_unavailable)
-            status.value in 400..499 -> context.getString(R.string.spending_error_rejected)
-            else -> context.getString(R.string.spending_error_server)
+                strings.get(R.string.spending_error_category_unavailable)
+            status.value in 400..499 -> strings.get(R.string.spending_error_rejected)
+            else -> strings.get(R.string.spending_error_server)
         }
-        is ClientRequestException -> context.getString(R.string.spending_error_rejected)
-        is ServerResponseException -> context.getString(R.string.spending_error_server)
-        else -> context.getString(R.string.spending_error_server)
+        is ClientRequestException -> strings.get(R.string.spending_error_rejected)
+        is ServerResponseException -> strings.get(R.string.spending_error_server)
+        else -> strings.get(R.string.spending_error_server)
     }
 
     private companion object {

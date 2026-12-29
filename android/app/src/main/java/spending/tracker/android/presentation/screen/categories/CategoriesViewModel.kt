@@ -3,6 +3,7 @@ package spending.tracker.android.presentation.screen.categories
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -14,6 +15,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import spending.tracker.android.R
+import spending.tracker.android.data.remote.api.ApiErrorException
 import spending.tracker.android.domain.model.Category
 import spending.tracker.android.domain.model.SubCategory
 import spending.tracker.android.domain.usecase.AddCategoryUseCase
@@ -144,7 +146,7 @@ class CategoriesViewModel(
         val email = userEmail.value ?: return
         viewModelScope.launch {
             deleteCategory(email, id).onFailure { e ->
-                error.value = if (e.message?.contains("409") == true) {
+                error.value = if (e.isConflict()) {
                     R.string.error_category_in_use
                 } else {
                     e.toUserMessageRes(R.string.error_delete_category)
@@ -175,7 +177,7 @@ class CategoriesViewModel(
         val email = userEmail.value ?: return
         viewModelScope.launch {
             deleteSubCategory(email, id).onFailure { e ->
-                error.value = if (e.message?.contains("409") == true) {
+                error.value = if (e.isConflict()) {
                     R.string.error_subcategory_in_use
                 } else {
                     e.toUserMessageRes(R.string.error_delete_subcategory)
@@ -205,4 +207,7 @@ class CategoriesViewModel(
             }
         }
     }
+
+    private fun Throwable.isConflict(): Boolean =
+        this is ApiErrorException && status == HttpStatusCode.Conflict
 }

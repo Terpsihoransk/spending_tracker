@@ -38,11 +38,14 @@ import org.robolectric.annotation.Config
 import spending.tracker.android.data.local.dao.SpendingDao
 import spending.tracker.android.data.local.database.AppDatabase
 import spending.tracker.android.data.local.entity.SpendingEntity
+import spending.tracker.android.data.remote.api.ApiErrorException
 import spending.tracker.android.data.remote.api.SpendingApi
 import spending.tracker.android.data.sync.SyncStatusStore
 import spending.tracker.android.domain.model.SpendingSyncStatus
+import spending.tracker.android.util.StringProvider
 import java.io.IOException
 import java.math.BigDecimal
+import java.time.LocalDate
 
 @RunWith(RobolectricTestRunner::class)
 @Config(
@@ -54,6 +57,7 @@ import java.math.BigDecimal
 class SpendingRepositoryImplTest {
 
     private lateinit var context: Context
+    private lateinit var strings: StringProvider
     private lateinit var db: AppDatabase
     private lateinit var dao: SpendingDao
     private lateinit var store: SyncStatusStore
@@ -62,6 +66,7 @@ class SpendingRepositoryImplTest {
     @Before
     fun setUp() {
         context = ApplicationProvider.getApplicationContext<Context>()
+        strings = StringProvider(context::getString)
         db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java)
             .allowMainThreadQueries()
             .build()
@@ -101,7 +106,7 @@ class SpendingRepositoryImplTest {
                 contentType(ContentType.Application.Json)
             }
         }
-        return SpendingRepositoryImpl(dao, SpendingApi(client), store, scope, context)
+        return SpendingRepositoryImpl(dao, SpendingApi(client), store, scope, strings)
     }
 
     private fun successResponse(id: Long, clientId: String? = null): String {
@@ -322,7 +327,7 @@ class SpendingRepositoryImplTest {
                 contentType(ContentType.Application.Json)
             }
         }
-        val repo = SpendingRepositoryImpl(dao, SpendingApi(client), store, scope, context)
+        val repo = SpendingRepositoryImpl(dao, SpendingApi(client), store, scope, strings)
 
         val created = repo.addSpending(email, BigDecimal("150.0"), 1, null, "lunch").getOrThrow()
         val storedClientId = dao.getByLocalId(created.id)!!.clientId
@@ -482,7 +487,7 @@ class SpendingRepositoryImplTest {
                 contentType(ContentType.Application.Json)
             }
         }
-        val repo = SpendingRepositoryImpl(dao, SpendingApi(client), store, scope, context)
+        val repo = SpendingRepositoryImpl(dao, SpendingApi(client), store, scope, strings)
 
         val result = repo.syncPendingSpendings(email)
 
@@ -525,7 +530,7 @@ class SpendingRepositoryImplTest {
                 contentType(ContentType.Application.Json)
             }
         }
-        val repo = SpendingRepositoryImpl(dao, SpendingApi(client), store, scope, context)
+        val repo = SpendingRepositoryImpl(dao, SpendingApi(client), store, scope, strings)
 
         val created = repo.addSpending(email, BigDecimal("150.0"), 1, null, "lunch").getOrThrow()
         val storedClientId = dao.getByLocalId(created.id)!!.clientId
@@ -552,5 +557,37 @@ class SpendingRepositoryImplTest {
                 .jsonObject["clientId"]?.jsonPrimitive?.content
             assertEquals(storedClientId, sentClientId)
         }
+    }
+
+    @Test
+    fun `updateSpending exposes structured category error`() = runTest {
+        val scope = CoroutineScope(SupervisorJob()).also { it.cancel() }
+        val localId = dao.upsertSpending(
+            SpendingEntity(
+                localId = 0, amount = "10", categoryId = 1, categoryName = "Food",
+                subCategoryId = null, subCategoryName = null, date = "2025-01-01",
+                description = null, userEmail = email, remoteId = 77, clientId = "c",
+                syncStatus = SpendingSyncStatus.SYNCED,
+            )
+        )
+        val repo = createRepo(
+            handler = {
+                HttpStatusCode.NotFound to
+                    """{"status":404,"error":"CATEGORY_NOT_FOUND","message":"Category not found with id: '99'"}"""
+            },
+            scope = scope,
+        )
+
+        val result = repo.updateSpending(
+            email, localId, BigDecimal("20"), 99, null, "lunch", LocalDate.of(2025, 1, 2)
+        )
+
+        assertTrue(result.isFailure)
+        val error = result.exceptionOrNull()
+        assertTrue(error is ApiErrorException)
+        error as ApiErrorException
+        assertEquals(HttpStatusCode.NotFound, error.status)
+        assertEquals("CATEGORY_NOT_FOUND", error.errorCode)
+        assertEquals(true, store.serverReachable.value)
     }
 }
