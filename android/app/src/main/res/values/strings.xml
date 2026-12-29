@@ -6,4 +6,16 @@
     <string name="spending_syncing">Синхронизируется…</string>
     <string name="spending_sync_error">Ошибка синхронизации</string>
     <string name="spending_retry">Повторить</string>
+    <string name="error_no_connection">Нет связи с сервером</string>
+    <string name="error_refresh_spendings">Не удалось обновить расходы</string>
+    <string name="error_delete_spending">Не удалось удалить расход</string>
+    <string name="error_retry_spending">Не удалось повторить отправку</string>
+    <string name="error_refresh_categories">Не удалось обновить категории</string>
+    <string name="error_refresh_subcategories">Не удалось обновить подкатегории</string>
+    <string name="error_save_category">Не удалось сохранить категорию</string>
+    <string name="error_delete_category">Не удалось удалить категорию</string>
+    <string name="error_category_in_use">Категория не была удалена</string>
+    <string name="error_save_subcategory">Не удалось сохранить подкатегорию</string>
+    <string name="error_delete_subcategory">Не удалось удалить подкатегорию</string>
+    <string name="error_subcategory_in_use">Подкатегория не была удалена</string>
 </resources>

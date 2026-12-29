@@ -52,6 +52,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -82,11 +83,12 @@ fun CategoriesScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     var dialog by remember { mutableStateOf<CategoryDialog?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
 
     // Показывать ошибки из ViewModel
-    LaunchedEffect(state.errorMessage) {
-        state.errorMessage?.let { message ->
-            snackbarHostState.showSnackbar(message)
+    LaunchedEffect(state.errorMessageRes) {
+        state.errorMessageRes?.let { res ->
+            snackbarHostState.showSnackbar(context.getString(res))
             viewModel.clearError()
         }
     }

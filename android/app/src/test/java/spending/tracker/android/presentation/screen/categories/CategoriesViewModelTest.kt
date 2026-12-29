@@ -14,6 +14,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
+import spending.tracker.android.R
 import spending.tracker.android.domain.usecase.AddCategoryUseCase
 import spending.tracker.android.domain.usecase.AddSubCategoryUseCase
 import spending.tracker.android.domain.usecase.DeleteCategoryUseCase
@@ -70,9 +71,9 @@ class CategoriesViewModelTest {
         categoryRepo.failRefreshWith =
             IOException("unexpected end of stream on http://10.0.2.2:8081/api/v1/categories")
 
-        val state = createViewModel().state.dropWhile { it.errorMessage == null }.first()
+        val state = createViewModel().state.dropWhile { it.errorMessageRes == null }.first()
 
-        assertEquals("Нет связи с сервером", state.errorMessage)
+        assertEquals(R.string.error_no_connection, state.errorMessageRes)
     }
 
     @Test
@@ -80,8 +81,8 @@ class CategoriesViewModelTest {
         userRepo.syncUser(email)
         categoryRepo.failRefreshWith = IllegalStateException("boom http://10.0.2.2:8081")
 
-        val state = createViewModel().state.dropWhile { it.errorMessage == null }.first()
+        val state = createViewModel().state.dropWhile { it.errorMessageRes == null }.first()
 
-        assertEquals("Не удалось обновить категории", state.errorMessage)
+        assertEquals(R.string.error_refresh_categories, state.errorMessageRes)
     }
 }
