@@ -176,6 +176,7 @@ class AddSpendingViewModel(
                             editingDate = spending.date,
                         )
                     }
+                    refreshSubCategories(email, spending.categoryId)
                 },
                 onFailure = {
                     edits.update {

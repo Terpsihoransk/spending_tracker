@@ -162,7 +162,7 @@ class SpendingRepositoryImplTest {
         assertEquals(777L, rows[0].remoteId)
         assertEquals(SpendingSyncStatus.SYNCED, rows[0].syncStatus)
         assertTrue(dao.getPendingForUser(email).isEmpty())
-        assertTrue(store.serverReachable.value == true)
+        assertTrue(store.serverReachable.value ?: false)
     }
 
     @Test
@@ -407,7 +407,7 @@ class SpendingRepositoryImplTest {
         assertEquals(SpendingSyncStatus.ERROR, row.syncStatus)
         assertEquals("Ошибка ответа сервера", row.lastError)
         // Сбой не сетевой: сервер считаем доступным, запись уходит в ERROR.
-        assertTrue(store.serverReachable.value == true)
+        assertTrue(store.serverReachable.value ?: false)
     }
 
     @Test
@@ -588,7 +588,7 @@ class SpendingRepositoryImplTest {
         error as ApiErrorException
         assertEquals(HttpStatusCode.NotFound, error.status)
         assertEquals("CATEGORY_NOT_FOUND", error.errorCode)
-        assertTrue(store.serverReachable.value == true)
+        assertTrue(store.serverReachable.value ?: false)
     }
 
     @Test
@@ -618,6 +618,6 @@ class SpendingRepositoryImplTest {
         error as ApiErrorException
         assertEquals(HttpStatusCode.Conflict, error.status)
         assertEquals("CATEGORY_IN_USE", error.errorCode)
-        assertTrue(store.serverReachable.value == true)
+        assertTrue(store.serverReachable.value ?: false)
     }
 }

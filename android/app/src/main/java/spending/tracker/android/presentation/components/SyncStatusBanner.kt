@@ -34,7 +34,7 @@ fun SyncStatusBanner(
     modifier: Modifier = Modifier,
 ) {
     val statusText = when (indicator) {
-        SyncIndicator.OFFLINE -> stringResource(R.string.sync_status_offline)
+        SyncIndicator.OFFLINE -> stringResource(R.string.error_no_connection)
         SyncIndicator.SYNCING -> stringResource(R.string.sync_status_syncing)
         SyncIndicator.NONE -> ""
     }
