@@ -75,7 +75,11 @@ class SpendingApi(private val client: HttpClient) {
     }
 
     suspend fun deleteSpending(userEmail: String, id: Long) {
-        client.delete("spending/$id") { userEmail(userEmail) }
+        val response = client.delete("spending/$id") {
+            userEmail(userEmail)
+            expectSuccess = false
+        }
+        response.throwIfApiError()
     }
 }
 

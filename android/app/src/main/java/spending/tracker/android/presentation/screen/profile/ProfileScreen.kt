@@ -29,7 +29,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,12 +36,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
 import spending.tracker.android.R
+import spending.tracker.android.presentation.components.ErrorSnackbarEffect
 import spending.tracker.android.presentation.theme.Primary
 import spending.tracker.android.presentation.theme.PrimaryContainer
 import spending.tracker.android.presentation.theme.Tertiary
@@ -57,22 +56,12 @@ fun ProfileScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val user = state.user
     val snackbarHostState = remember { SnackbarHostState() }
-    val context = LocalContext.current
-    var pendingError by remember { mutableStateOf<Int?>(null) }
 
-    LaunchedEffect(state.errorMessageRes) {
-        state.errorMessageRes?.let { res ->
-            pendingError = res
-            viewModel.clearError()
-        }
-    }
-
-    LaunchedEffect(pendingError) {
-        pendingError?.let { res ->
-            snackbarHostState.showSnackbar(context.getString(res))
-            pendingError = null
-        }
-    }
+    ErrorSnackbarEffect(
+        errorMessageRes = state.errorMessageRes,
+        snackbarHostState = snackbarHostState,
+        onErrorShown = viewModel::clearError,
+    )
 
     Scaffold(
         modifier = modifier,

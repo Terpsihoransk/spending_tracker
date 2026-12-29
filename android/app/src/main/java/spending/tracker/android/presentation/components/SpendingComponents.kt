@@ -184,12 +184,12 @@ fun DeleteSpendingDialog(
         },
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                Text(stringResource(R.string.spending_delete_confirm))
+                Text(stringResource(R.string.action_delete))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.spending_delete_dismiss))
+                Text(stringResource(R.string.dialog_cancel))
             }
         },
     )

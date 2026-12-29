@@ -162,7 +162,7 @@ class SpendingRepositoryImplTest {
         assertEquals(777L, rows[0].remoteId)
         assertEquals(SpendingSyncStatus.SYNCED, rows[0].syncStatus)
         assertTrue(dao.getPendingForUser(email).isEmpty())
-        assertEquals(true, store.serverReachable.value)
+        assertTrue(store.serverReachable.value == true)
     }
 
     @Test
@@ -407,7 +407,7 @@ class SpendingRepositoryImplTest {
         assertEquals(SpendingSyncStatus.ERROR, row.syncStatus)
         assertEquals("Ошибка ответа сервера", row.lastError)
         // Сбой не сетевой: сервер считаем доступным, запись уходит в ERROR.
-        assertEquals(true, store.serverReachable.value)
+        assertTrue(store.serverReachable.value == true)
     }
 
     @Test
@@ -588,6 +588,36 @@ class SpendingRepositoryImplTest {
         error as ApiErrorException
         assertEquals(HttpStatusCode.NotFound, error.status)
         assertEquals("CATEGORY_NOT_FOUND", error.errorCode)
-        assertEquals(true, store.serverReachable.value)
+        assertTrue(store.serverReachable.value == true)
+    }
+
+    @Test
+    fun `deleteSpending exposes structured error`() = runTest {
+        val scope = CoroutineScope(SupervisorJob()).also { it.cancel() }
+        val localId = dao.upsertSpending(
+            SpendingEntity(
+                localId = 0, amount = "10", categoryId = 1, categoryName = "Food",
+                subCategoryId = null, subCategoryName = null, date = "2025-01-01",
+                description = null, userEmail = email, remoteId = 77, clientId = "c",
+                syncStatus = SpendingSyncStatus.SYNCED,
+            )
+        )
+        val repo = createRepo(
+            handler = {
+                HttpStatusCode.Conflict to
+                    """{"status":409,"error":"CATEGORY_IN_USE","message":"Category in use"}"""
+            },
+            scope = scope,
+        )
+
+        val result = repo.deleteSpending(email, localId)
+
+        assertTrue(result.isFailure)
+        val error = result.exceptionOrNull()
+        assertTrue(error is ApiErrorException)
+        error as ApiErrorException
+        assertEquals(HttpStatusCode.Conflict, error.status)
+        assertEquals("CATEGORY_IN_USE", error.errorCode)
+        assertTrue(store.serverReachable.value == true)
     }
 }

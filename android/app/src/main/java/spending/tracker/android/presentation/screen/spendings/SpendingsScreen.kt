@@ -38,14 +38,12 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -55,6 +53,7 @@ import spending.tracker.android.domain.model.Spending
 import spending.tracker.android.presentation.components.AddSpendingFab
 import spending.tracker.android.presentation.components.DeleteSpendingDialog
 import spending.tracker.android.presentation.components.EmptyState
+import spending.tracker.android.presentation.components.ErrorSnackbarEffect
 import spending.tracker.android.presentation.components.PeriodFilter
 import spending.tracker.android.presentation.components.PeriodFilterChips
 import spending.tracker.android.presentation.components.SpendingCard
@@ -76,25 +75,15 @@ fun SpendingsScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    val context = LocalContext.current
     val noCategory = stringResource(R.string.spending_no_category)
     var showAddSheet by remember { mutableStateOf(false) }
     var pendingDelete by remember { mutableStateOf<Spending?>(null) }
-    var pendingError by remember { mutableStateOf<Int?>(null) }
 
-    LaunchedEffect(state.errorMessageRes) {
-        state.errorMessageRes?.let { res ->
-            pendingError = res
-            viewModel.clearError()
-        }
-    }
-
-    LaunchedEffect(pendingError) {
-        pendingError?.let { res ->
-            snackbarHostState.showSnackbar(context.getString(res))
-            pendingError = null
-        }
-    }
+    ErrorSnackbarEffect(
+        errorMessageRes = state.errorMessageRes,
+        snackbarHostState = snackbarHostState,
+        onErrorShown = viewModel::clearError,
+    )
 
     /** Не-null → открыт sheet редактирования для этого id. */
     var editingSpendingId by remember { mutableStateOf<Long?>(null) }

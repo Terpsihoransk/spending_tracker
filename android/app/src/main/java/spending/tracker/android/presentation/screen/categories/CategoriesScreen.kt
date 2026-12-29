@@ -44,7 +44,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,7 +51,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
@@ -63,6 +61,7 @@ import spending.tracker.android.R
 import spending.tracker.android.domain.model.SubCategory
 import spending.tracker.android.presentation.components.AddSpendingFab
 import spending.tracker.android.presentation.components.EmptyState
+import spending.tracker.android.presentation.components.ErrorSnackbarEffect
 import spending.tracker.android.presentation.theme.CategoryColors
 
 /** Что сейчас редактируется / создаётся в диалоге. */
@@ -85,24 +84,12 @@ fun CategoriesScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     var dialog by remember { mutableStateOf<CategoryDialog?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
-    val context = LocalContext.current
-    var pendingError by remember { mutableStateOf<Int?>(null) }
 
-    // Показывать ошибки из ViewModel: сбрасываем сразу, чтобы ошибка не повторилась
-    // после пересоздания композиции, пока snackbar ещё показан.
-    LaunchedEffect(state.errorMessageRes) {
-        state.errorMessageRes?.let { res ->
-            pendingError = res
-            viewModel.clearError()
-        }
-    }
-
-    LaunchedEffect(pendingError) {
-        pendingError?.let { res ->
-            snackbarHostState.showSnackbar(context.getString(res))
-            pendingError = null
-        }
-    }
+    ErrorSnackbarEffect(
+        errorMessageRes = state.errorMessageRes,
+        snackbarHostState = snackbarHostState,
+        onErrorShown = viewModel::clearError,
+    )
 
     Scaffold(
         modifier = modifier,
@@ -297,7 +284,7 @@ private fun ConfirmDialog(
         title = { Text(title) },
         text = { Text(message) },
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text(stringResource(R.string.dialog_delete)) }
+            TextButton(onClick = onConfirm) { Text(stringResource(R.string.action_delete)) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.dialog_cancel)) }
