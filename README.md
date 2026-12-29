@@ -134,7 +134,7 @@ cd android
 
 Changelog — `backend/src/main/resources/db/changelog/db.changelog-master.xml`, файлы лежат в `mvp1/`: V1–V4 создают таблицы `users`, `categories`, `subcategories`, `spendings`, V5 удаляет колонку `users.google_sheets_id` (если колонки нет — changeset помечается `MARK_RAN`), V6 двумя changeset'ами добавляет `spendings.client_id` и уникальный индекс `idx_spendings_user_client_id` по `(user_id, client_id)` для идемпотентной повторной отправки офлайн-расходов (у первого changeset `validCheckSum` прежней объединённой версии, у второго своя `preConditions` с `not(indexExists)` и `MARK_RAN`). В V1–V4 `createSequence` идёт перед `addDefaultValue` и добавлены `validCheckSum` старых контрольных сумм, чтобы существующие записи в `DATABASECHANGELOG` проходили валидацию.
 
-В тестах Liquibase отключён (`application-test.yml`), схему создаёт Hibernate в H2 in-memory (`ddl-auto: create-drop`).
+В тестах Liquibase отключён (`application-test.yml`), схему создаёт Hibernate в H2 in-memory (`ddl-auto: create-drop`). Поле `Spending.clientId` объявлено как `@Column(name = "client_id", length = 64)` — Hibernate `ddl-auto=update` держит длину колонки 64, как в V6; это проверяет `SpendingSchemaTest`.
 
 ## Технологии
 
