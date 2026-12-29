@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -112,5 +113,39 @@ class AddSpendingSheetTest {
         }
         composeRule.onNodeWithText("Удалить расход?").assertExists()
         assertEquals(0, spendingRepo.deleteCalls)
+    }
+
+    @Test
+    fun `confirm delete in edit sheet deletes spending and dismisses`() {
+        val vm = createViewModel()
+        var dismissed = false
+        composeRule.setContent {
+            AddSpendingSheet(
+                onDismiss = { dismissed = true },
+                spendingId = 1L,
+                viewModel = vm,
+            )
+        }
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodes(hasText("Удалить"))
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText("Удалить")
+            .performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodes(hasText("Удалить расход?"))
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+
+        // «Удалить» есть и в шите, и в диалоге подтверждения; подтверждаем именно в диалоге.
+        composeRule.onAllNodes(hasText("Удалить"))[1]
+            .performSemanticsAction(SemanticsActions.OnClick)
+
+        composeRule.waitUntil(5_000) { spendingRepo.deleteCalls == 1 }
+        assertEquals(1, spendingRepo.deleteCalls)
+        composeRule.waitUntil(5_000) { dismissed }
+        assertTrue(dismissed)
     }
 }

@@ -100,7 +100,9 @@ fun AddSpendingSheet(
                 .padding(horizontal = 20.dp, vertical = 12.dp),
         ) {
             Text(
-                text = if (state.isEditMode) "Редактирование расхода" else "Новый расход",
+                text = stringResource(
+                    if (state.isEditMode) R.string.spending_edit_title else R.string.spending_add_title,
+                ),
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -114,7 +116,7 @@ fun AddSpendingSheet(
                 OutlinedTextField(
                     value = state.amountInput,
                     onValueChange = viewModel::onAmountChange,
-                    label = { Text("Сумма, ₽") },
+                    label = { Text(stringResource(R.string.spending_amount_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -149,7 +151,7 @@ fun AddSpendingSheet(
                 OutlinedTextField(
                     value = state.description,
                     onValueChange = { if (it.length <= MAX_DESCRIPTION_LENGTH) viewModel.onDescriptionChange(it) },
-                    label = { Text("Комментарий (необязательно)") },
+                    label = { Text(stringResource(R.string.spending_description_label)) },
                     singleLine = true,
                     supportingText = { Text("${state.description.length}/$MAX_DESCRIPTION_LENGTH") },
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
@@ -175,7 +177,7 @@ fun AddSpendingSheet(
                 if (state.isEditMode) {
                     TextButton(onClick = { showDeleteConfirm = true }) {
                         Text(
-                            text = stringResource(R.string.dialog_delete),
+                            text = stringResource(R.string.action_delete),
                             color = MaterialTheme.colorScheme.error,
                         )
                     }
@@ -190,7 +192,7 @@ fun AddSpendingSheet(
                         viewModel.reset()
                         onDismiss()
                     }) {
-                        Text("Отмена")
+                        Text(stringResource(R.string.dialog_cancel))
                     }
                     Spacer(Modifier.width(8.dp))
                     Button(
@@ -207,11 +209,13 @@ fun AddSpendingSheet(
                         ),
                     ) {
                         Text(
-                            when {
-                                state.isSubmitting -> "Сохранение…"
-                                state.isEditMode -> "Сохранить"
-                                else -> "Добавить"
-                            }
+                            stringResource(
+                                when {
+                                    state.isSubmitting -> R.string.action_saving
+                                    state.isEditMode -> R.string.dialog_save
+                                    else -> R.string.action_add
+                                }
+                            )
                         )
                     }
                 }
@@ -260,7 +264,7 @@ private fun CategoryDropdown(
             value = selectedName,
             onValueChange = {},
             readOnly = true,
-            label = { Text("Категория") },
+            label = { Text(stringResource(R.string.spending_category_label)) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             modifier = Modifier
                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
@@ -288,7 +292,10 @@ private fun CategoryDropdown(
                             tint = MaterialTheme.colorScheme.primary,
                         )
                         Spacer(Modifier.width(8.dp))
-                        Text("Добавить категорию", color = MaterialTheme.colorScheme.primary)
+                        Text(
+                            stringResource(R.string.category_add_action),
+                            color = MaterialTheme.colorScheme.primary,
+                        )
                     }
                 },
                 onClick = {
@@ -305,12 +312,12 @@ private fun CategoryDropdown(
                 showAddDialog = false
                 newCategoryName = ""
             },
-            title = { Text("Новая категория") },
+            title = { Text(stringResource(R.string.category_add_title)) },
             text = {
                 OutlinedTextField(
                     value = newCategoryName,
                     onValueChange = { newCategoryName = it },
-                    label = { Text("Название") },
+                    label = { Text(stringResource(R.string.dialog_name_label)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                     modifier = Modifier.fillMaxWidth(),
@@ -328,7 +335,7 @@ private fun CategoryDropdown(
                     },
                     enabled = newCategoryName.isNotBlank(),
                 ) {
-                    Text("Добавить")
+                    Text(stringResource(R.string.action_add))
                 }
             },
             dismissButton = {
@@ -336,7 +343,7 @@ private fun CategoryDropdown(
                     showAddDialog = false
                     newCategoryName = ""
                 }) {
-                    Text("Отмена")
+                    Text(stringResource(R.string.dialog_cancel))
                 }
             },
         )
@@ -366,7 +373,7 @@ private fun SubCategoryDropdown(
             onValueChange = {},
             readOnly = true,
             enabled = enabled,
-            label = { Text("Подкатегория (необязательно)") },
+            label = { Text(stringResource(R.string.spending_subcategory_label)) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded && enabled) },
             modifier = Modifier
                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
@@ -377,7 +384,7 @@ private fun SubCategoryDropdown(
             onDismiss = { expanded = false },
         ) {
             DropdownMenuItem(
-                text = { Text("— без подкатегории —") },
+                text = { Text(stringResource(R.string.spending_subcategory_none)) },
                 onClick = {
                     onSelect(null)
                     expanded = false
@@ -402,7 +409,10 @@ private fun SubCategoryDropdown(
                                 tint = MaterialTheme.colorScheme.primary,
                             )
                             Spacer(Modifier.width(8.dp))
-                            Text("Добавить подкатегорию", color = MaterialTheme.colorScheme.primary)
+                            Text(
+                                stringResource(R.string.subcategory_add_action),
+                                color = MaterialTheme.colorScheme.primary,
+                            )
                         }
                     },
                     onClick = {
@@ -420,12 +430,12 @@ private fun SubCategoryDropdown(
                 showAddDialog = false
                 newSubCategoryName = ""
             },
-            title = { Text("Новая подкатегория") },
+            title = { Text(stringResource(R.string.subcategory_add_title)) },
             text = {
                 OutlinedTextField(
                     value = newSubCategoryName,
                     onValueChange = { newSubCategoryName = it },
-                    label = { Text("Название") },
+                    label = { Text(stringResource(R.string.dialog_name_label)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                     modifier = Modifier.fillMaxWidth(),
@@ -443,7 +453,7 @@ private fun SubCategoryDropdown(
                     },
                     enabled = newSubCategoryName.isNotBlank(),
                 ) {
-                    Text("Добавить")
+                    Text(stringResource(R.string.action_add))
                 }
             },
             dismissButton = {
@@ -451,7 +461,7 @@ private fun SubCategoryDropdown(
                     showAddDialog = false
                     newSubCategoryName = ""
                 }) {
-                    Text("Отмена")
+                    Text(stringResource(R.string.dialog_cancel))
                 }
             },
         )
@@ -488,14 +498,14 @@ private fun DatePickerField(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text("Дата") },
-        placeholder = { Text("дд.мм.гггг") },
+        label = { Text(stringResource(R.string.spending_date_label)) },
+        placeholder = { Text(stringResource(R.string.spending_date_placeholder)) },
         readOnly = true,
         singleLine = true,
         trailingIcon = {
             Icon(
                 imageVector = Icons.Default.DateRange,
-                contentDescription = "Выбрать дату",
+                contentDescription = stringResource(R.string.spending_pick_date),
                 modifier = Modifier.clickable { showDatePicker = true },
             )
         },
@@ -517,12 +527,12 @@ private fun DatePickerField(
                         showDatePicker = false
                     },
                 ) {
-                    Text("ОК")
+                    Text(stringResource(R.string.dialog_ok))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDatePicker = false }) {
-                    Text("Отмена")
+                    Text(stringResource(R.string.dialog_cancel))
                 }
             },
             content = { DatePicker(state = datePickerState) },
