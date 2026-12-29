@@ -3,6 +3,7 @@ package spending.tracker.android.data.remote.api
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ClientRequestException
+import io.ktor.client.plugins.expectSuccess
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
@@ -12,6 +13,8 @@ import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.isSuccess
+import spending.tracker.android.data.remote.dto.ApiErrorResponse
 import spending.tracker.android.data.remote.dto.CategoryRequest
 import spending.tracker.android.data.remote.dto.CategoryResponse
 import spending.tracker.android.data.remote.dto.SpendingRequest
@@ -27,6 +30,12 @@ private fun HttpRequestBuilder.userEmail(email: String) {
     header(HEADER_USER_EMAIL, email)
 }
 
+/** Ошибка ответа API с сохранёнными HTTP-статусом и структурированным кодом бэкенда. */
+internal class ApiErrorException(
+    val status: HttpStatusCode,
+    val errorCode: String?,
+) : Exception("HTTP ${status.value}: ${errorCode.orEmpty()}")
+
 // ============ Spending ============
 
 class SpendingApi(private val client: HttpClient) {
@@ -36,11 +45,19 @@ class SpendingApi(private val client: HttpClient) {
     suspend fun getSpending(userEmail: String, id: Long): SpendingResponse =
         client.get("spending/$id") { userEmail(userEmail) }.body()
 
-    suspend fun createSpending(userEmail: String, request: SpendingRequest): SpendingResponse =
-        client.post("spending") {
+    suspend fun createSpending(userEmail: String, request: SpendingRequest): SpendingResponse {
+        // Разбираем ошибку по структурированному коду ответа, а не по тексту сообщения.
+        val response = client.post("spending") {
             userEmail(userEmail)
             setBody(request)
-        }.body()
+            expectSuccess = false
+        }
+        if (!response.status.isSuccess()) {
+            val errorCode = runCatching { response.body<ApiErrorResponse>().error }.getOrNull()
+            throw ApiErrorException(response.status, errorCode)
+        }
+        return response.body()
+    }
 
     suspend fun updateSpending(userEmail: String, id: Long, request: SpendingRequest): SpendingResponse =
         client.put("spending/$id") {

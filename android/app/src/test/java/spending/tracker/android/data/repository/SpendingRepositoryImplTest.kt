@@ -53,6 +53,7 @@ import java.math.BigDecimal
 @OptIn(ExperimentalCoroutinesApi::class)
 class SpendingRepositoryImplTest {
 
+    private lateinit var context: Context
     private lateinit var db: AppDatabase
     private lateinit var dao: SpendingDao
     private lateinit var store: SyncStatusStore
@@ -60,7 +61,7 @@ class SpendingRepositoryImplTest {
 
     @Before
     fun setUp() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
+        context = ApplicationProvider.getApplicationContext<Context>()
         db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java)
             .allowMainThreadQueries()
             .build()
@@ -100,7 +101,7 @@ class SpendingRepositoryImplTest {
                 contentType(ContentType.Application.Json)
             }
         }
-        return SpendingRepositoryImpl(dao, SpendingApi(client), store, scope)
+        return SpendingRepositoryImpl(dao, SpendingApi(client), store, scope, context)
     }
 
     private fun successResponse(id: Long, clientId: String? = null): String {
@@ -321,7 +322,7 @@ class SpendingRepositoryImplTest {
                 contentType(ContentType.Application.Json)
             }
         }
-        val repo = SpendingRepositoryImpl(dao, SpendingApi(client), store, scope)
+        val repo = SpendingRepositoryImpl(dao, SpendingApi(client), store, scope, context)
 
         val created = repo.addSpending(email, BigDecimal("150.0"), 1, null, "lunch").getOrThrow()
         val storedClientId = dao.getByLocalId(created.id)!!.clientId
@@ -418,7 +419,7 @@ class SpendingRepositoryImplTest {
         val repo = createRepo(
             handler = {
                 HttpStatusCode.NotFound to
-                    """{"status":404,"error":"RESOURCE_NOT_FOUND","message":"Category not found with id: '99'"}"""
+                    """{"status":404,"error":"CATEGORY_NOT_FOUND","message":"Category not found with id: '99'"}"""
             },
             scope = scope,
         )
@@ -427,6 +428,31 @@ class SpendingRepositoryImplTest {
         val row = dao.getByLocalId(localId)!!
         assertEquals(SpendingSyncStatus.ERROR, row.syncStatus)
         assertEquals("Категория удалена или недоступна", row.lastError)
+    }
+
+    @Test
+    fun `syncPending 404 without category error code is generic rejection`() = runTest {
+        val scope = CoroutineScope(SupervisorJob()).also { it.cancel() }
+        val localId = dao.upsertSpending(
+            SpendingEntity(
+                localId = 0, amount = "10", categoryId = 1, categoryName = "",
+                subCategoryId = null, subCategoryName = null, date = "2025-01-01",
+                description = null, userEmail = email, clientId = "subcategory-client",
+                syncStatus = SpendingSyncStatus.PENDING,
+            )
+        )
+        val repo = createRepo(
+            handler = {
+                HttpStatusCode.NotFound to
+                    """{"status":404,"error":"RESOURCE_NOT_FOUND","message":"Category not found with id: '1'"}"""
+            },
+            scope = scope,
+        )
+
+        assertTrue(repo.syncPendingSpendings(email).isSuccess)
+        val row = dao.getByLocalId(localId)!!
+        assertEquals(SpendingSyncStatus.ERROR, row.syncStatus)
+        assertEquals("Сервер отклонил расход", row.lastError)
     }
 
     @Test
@@ -456,7 +482,7 @@ class SpendingRepositoryImplTest {
                 contentType(ContentType.Application.Json)
             }
         }
-        val repo = SpendingRepositoryImpl(dao, SpendingApi(client), store, scope)
+        val repo = SpendingRepositoryImpl(dao, SpendingApi(client), store, scope, context)
 
         val result = repo.syncPendingSpendings(email)
 
@@ -499,7 +525,7 @@ class SpendingRepositoryImplTest {
                 contentType(ContentType.Application.Json)
             }
         }
-        val repo = SpendingRepositoryImpl(dao, SpendingApi(client), store, scope)
+        val repo = SpendingRepositoryImpl(dao, SpendingApi(client), store, scope, context)
 
         val created = repo.addSpending(email, BigDecimal("150.0"), 1, null, "lunch").getOrThrow()
         val storedClientId = dao.getByLocalId(created.id)!!.clientId

@@ -1,5 +1,6 @@
 package spending.tracker.android.presentation.screen.spendings
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -14,6 +15,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import spending.tracker.android.R
 import spending.tracker.android.domain.model.Category
 import spending.tracker.android.domain.model.SubCategory
 import spending.tracker.android.domain.usecase.AddSpendingUseCase
@@ -26,6 +28,7 @@ import spending.tracker.android.domain.usecase.ObserveCurrentUserUseCase
 import spending.tracker.android.domain.usecase.ObserveSubCategoriesUseCase
 import spending.tracker.android.domain.usecase.RefreshSubCategoriesUseCase
 import spending.tracker.android.domain.usecase.UpdateSpendingUseCase
+import spending.tracker.android.presentation.toUserMessageRes
 import spending.tracker.android.util.formatDateDmYyyy
 import spending.tracker.android.util.parseDateDmYyyy
 import java.math.BigDecimal
@@ -42,7 +45,7 @@ data class AddSpendingFormState(
     val isEditMode: Boolean = false,
     val isInitialLoading: Boolean = false,
     val isSubmitting: Boolean = false,
-    val errorMessage: String? = null,
+    @StringRes val errorMessageRes: Int? = null,
     /** Дата в формате dd.MM.yyyy для отображения в TextField. */
     val dateInput: String = "",
     /** Дата редактируемого расхода (для передачи в API). */
@@ -66,7 +69,7 @@ private data class FormEdits(
     val isEditMode: Boolean = false,
     val isInitialLoading: Boolean = false,
     val isSubmitting: Boolean = false,
-    val errorMessage: String? = null,
+    @StringRes val errorMessageRes: Int? = null,
     /** Дата в формате dd.MM.yyyy для отображения в TextField. */
     val dateInput: String = "",
     /** Дата редактируемого расхода (для передачи в API). */
@@ -128,7 +131,7 @@ class AddSpendingViewModel(
             isEditMode = e.isEditMode,
             isInitialLoading = e.isInitialLoading,
             isSubmitting = e.isSubmitting,
-            errorMessage = e.errorMessage,
+            errorMessageRes = e.errorMessageRes,
             dateInput = e.dateInput,
             editingDate = e.editingDate,
         )
@@ -178,7 +181,7 @@ class AddSpendingViewModel(
                     edits.update {
                         it.copy(
                             isInitialLoading = false,
-                            errorMessage = "Не удалось загрузить расход"
+                            errorMessageRes = R.string.error_load_spending
                         )
                     }
                 },
@@ -231,7 +234,7 @@ class AddSpendingViewModel(
                     onSuccess()
                 },
                 onFailure = { err ->
-                    edits.update { it.copy(errorMessage = err.message ?: "Не удалось создать категорию") }
+                    edits.update { it.copy(errorMessageRes = err.toUserMessageRes(R.string.error_create_category)) }
                 },
             )
         }
@@ -248,14 +251,14 @@ class AddSpendingViewModel(
                     onSuccess()
                 },
                 onFailure = { err ->
-                    edits.update { it.copy(errorMessage = err.message ?: "Не удалось создать подкатегорию") }
+                    edits.update { it.copy(errorMessageRes = err.toUserMessageRes(R.string.error_create_subcategory)) }
                 },
             )
         }
     }
 
     fun clearError() {
-        edits.update { it.copy(errorMessage = null) }
+        edits.update { it.copy(errorMessageRes = null) }
     }
 
     /** Сброс формы (после успешного сабмита / закрытия sheet). */
@@ -275,7 +278,7 @@ class AddSpendingViewModel(
                 },
                 onFailure = { err ->
                     edits.update {
-                        it.copy(errorMessage = err.message ?: "Не удалось удалить")
+                        it.copy(errorMessageRes = err.toUserMessageRes(R.string.error_delete_spending))
                     }
                 },
             )
@@ -289,10 +292,10 @@ class AddSpendingViewModel(
         val amount = s.amountInput.toBigDecimalOrNull()
         val cid = s.selectedCategoryId
         if (email == null || amount == null || amount <= BigDecimal.ZERO || cid == null) {
-            edits.update { it.copy(errorMessage = "Заполните сумму и категорию") }
+            edits.update { it.copy(errorMessageRes = R.string.error_fill_amount_and_category) }
             return
         }
-        edits.update { it.copy(isSubmitting = true, errorMessage = null) }
+        edits.update { it.copy(isSubmitting = true, errorMessageRes = null) }
         viewModelScope.launch {
             val result = if (spendingId != null) {
                 // Если dateInput изменён — парсим его, иначе используем editingDate или текущую дату
@@ -330,7 +333,7 @@ class AddSpendingViewModel(
                     edits.update {
                         it.copy(
                             isSubmitting = false,
-                            errorMessage = err.message ?: "Не удалось сохранить"
+                            errorMessageRes = err.toUserMessageRes(R.string.error_save_spending)
                         )
                     }
                 },

@@ -24,6 +24,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import spending.tracker.android.R
 import spending.tracker.android.data.local.prefs.SessionManager
 import spending.tracker.android.domain.usecase.SyncUserUseCase
 import spending.tracker.android.fakes.FakeUserRepository
@@ -44,10 +45,12 @@ class EmailEntryViewModelTest {
 
     private val repo = FakeUserRepository()
     private val viewModels = mutableListOf<EmailEntryViewModel>()
+    private lateinit var context: Context
 
     @Before
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
+        context = ApplicationProvider.getApplicationContext()
     }
 
     @After
@@ -59,11 +62,9 @@ class EmailEntryViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun createViewModel(): EmailEntryViewModel {
-        val context = ApplicationProvider.getApplicationContext<Context>()
-        return EmailEntryViewModel(SyncUserUseCase(repo), SessionManager(context))
+    private fun createViewModel(): EmailEntryViewModel =
+        EmailEntryViewModel(SyncUserUseCase(repo), SessionManager(context))
             .also { viewModels += it }
-    }
 
     @Test
     fun `connect timeout shows human readable message without technical details`() = runTest {
@@ -77,10 +78,7 @@ class EmailEntryViewModelTest {
 
         val state = viewModel.state.value
         assertFalse(state.isSubmitting)
-        assertEquals(
-            "Не удалось подключиться к серверу. Проверьте подключение и попробуйте ещё раз.",
-            state.errorMessage,
-        )
+        assertEquals(R.string.error_login_network, state.errorMessageRes)
     }
 
     @Test
@@ -91,8 +89,8 @@ class EmailEntryViewModelTest {
         viewModel.submit {}
 
         assertEquals(
-            "Не удалось подключиться к серверу. Проверьте подключение и попробуйте ещё раз.",
-            viewModel.state.value.errorMessage,
+            R.string.error_login_network,
+            viewModel.state.value.errorMessageRes,
         )
     }
 
@@ -103,9 +101,9 @@ class EmailEntryViewModelTest {
         viewModel.onEmailChange("user@example.com")
         viewModel.submit {}
 
-        val message = viewModel.state.value.errorMessage
-        assertFalse(message!!.contains("http://"))
-        assertEquals("Не удалось войти. Попробуйте ещё раз.", message)
+        val res = viewModel.state.value.errorMessageRes
+        assertEquals(R.string.error_login_failed, res)
+        assertFalse(context.getString(res!!).contains("http://"))
     }
 
     @Test
@@ -115,7 +113,7 @@ class EmailEntryViewModelTest {
         viewModel.onEmailChange("user@example.com")
         viewModel.submit {}
 
-        assertEquals("Не удалось войти. Попробуйте ещё раз.", viewModel.state.value.errorMessage)
+        assertEquals(R.string.error_login_failed, viewModel.state.value.errorMessageRes)
     }
 
     @Test
@@ -125,7 +123,7 @@ class EmailEntryViewModelTest {
         viewModel.onEmailChange("user@example.com")
         viewModel.submit {}
 
-        assertEquals("Сервер недоступен. Попробуйте позже.", viewModel.state.value.errorMessage)
+        assertEquals(R.string.error_server_unavailable, viewModel.state.value.errorMessageRes)
     }
 
     private suspend fun httpError(status: HttpStatusCode): Throwable {

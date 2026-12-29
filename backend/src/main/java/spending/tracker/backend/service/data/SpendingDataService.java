@@ -53,7 +53,8 @@ public class SpendingDataService {
         spending.setUser(user);
 
         var category = categoryRepository.findById(spendingModel.getCategoryId())
-                .orElseThrow(() -> new ResourceNotFoundException("Category", "id", spendingModel.getCategoryId()));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Category", "id", spendingModel.getCategoryId(), ResourceNotFoundException.CATEGORY_NOT_FOUND));
         spending.setCategory(category);
 
         if (spendingModel.getSubcategoryId() != null) {
@@ -81,7 +82,8 @@ public class SpendingDataService {
         spending.setDescription(spendingModel.getDescription());
 
         var category = categoryRepository.findById(spendingModel.getCategoryId())
-                .orElseThrow(() -> new ResourceNotFoundException("Category", "id", spendingModel.getCategoryId()));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Category", "id", spendingModel.getCategoryId(), ResourceNotFoundException.CATEGORY_NOT_FOUND));
         spending.setCategory(category);
 
         if (spendingModel.getSubcategoryId() != null) {

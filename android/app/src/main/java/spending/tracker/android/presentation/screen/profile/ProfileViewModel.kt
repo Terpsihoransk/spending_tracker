@@ -1,5 +1,6 @@
 package spending.tracker.android.presentation.screen.profile
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -9,6 +10,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import spending.tracker.android.R
 import spending.tracker.android.data.local.prefs.SessionManager
 import spending.tracker.android.domain.model.User
 import spending.tracker.android.domain.usecase.ClearUserUseCase
@@ -16,10 +18,11 @@ import spending.tracker.android.domain.usecase.ObserveCurrentUserUseCase
 import spending.tracker.android.domain.usecase.RefreshCategoriesUseCase
 import spending.tracker.android.domain.usecase.RefreshSpendingsUseCase
 import spending.tracker.android.domain.usecase.SyncUserUseCase
+import spending.tracker.android.presentation.toUserMessageRes
 
 data class ProfileUiState(
     val user: User? = null,
-    val errorMessage: String? = null,
+    @StringRes val errorMessageRes: Int? = null,
     val isRefreshing: Boolean = false,
 )
 
@@ -32,7 +35,7 @@ class ProfileViewModel(
     private val refreshCategories: RefreshCategoriesUseCase,
 ) : ViewModel() {
 
-    private val error = MutableStateFlow<String?>(null)
+    private val error = MutableStateFlow<Int?>(null)
     private val isRefreshing = MutableStateFlow(false)
 
     val state: StateFlow<ProfileUiState> = combine(
@@ -40,7 +43,7 @@ class ProfileViewModel(
         error,
         isRefreshing,
     ) { user, err, refreshing ->
-        ProfileUiState(user = user, errorMessage = err, isRefreshing = refreshing)
+        ProfileUiState(user = user, errorMessageRes = err, isRefreshing = refreshing)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
@@ -70,7 +73,7 @@ class ProfileViewModel(
                     refreshCategories(email).getOrThrow()
                 }
             } catch (e: Exception) {
-                error.value = e.message
+                error.value = e.toUserMessageRes(R.string.error_refresh_profile)
             } finally {
                 isRefreshing.value = false
             }

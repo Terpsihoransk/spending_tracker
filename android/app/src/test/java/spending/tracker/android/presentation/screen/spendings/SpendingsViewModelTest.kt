@@ -129,6 +129,19 @@ class SpendingsViewModelTest {
     }
 
     @Test
+    fun `clearError resets error message`() = runTest {
+        userRepo.syncUser(email)
+        spendingRepo.failRefreshWith = IOException("Connection refused")
+        val vm = createViewModel()
+        vm.state.dropWhile { it.errorMessageRes == null }.first()
+
+        vm.clearError()
+        val state = vm.state.dropWhile { it.errorMessageRes != null }.first()
+
+        assertEquals(null, state.errorMessageRes)
+    }
+
+    @Test
     fun `manual refresh network failure shows human readable message`() = runTest {
         userRepo.syncUser(email)
         val vm = createViewModel()

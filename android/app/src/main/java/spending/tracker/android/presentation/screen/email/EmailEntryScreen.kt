@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -81,14 +82,14 @@ fun EmailEntryScreen(
                     keyboardType = KeyboardType.Email,
                     capitalization = KeyboardCapitalization.None,
                 ),
-                isError = state.errorMessage != null,
+                isError = state.errorMessageRes != null,
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            state.errorMessage?.let {
+            state.errorMessageRes?.let {
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = it,
+                    text = stringResource(it),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
