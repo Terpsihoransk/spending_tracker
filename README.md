@@ -124,7 +124,7 @@ cd android
 
 Для сборки нужен `android/app/google-services.json` (Firebase). В git он не хранится и указан в `.gitignore`, CI восстанавливает его из секрета репозитория `GOOGLE_SERVICES_JSON`. Ключ из ранее закоммиченного файла желательно отозвать или заменить в Google Cloud Console — подробности в [`documentation/history/google-services-key.md`](documentation/history/google-services-key.md).
 
-Новые расходы сохраняются офлайн-first: запись сразу попадает в Room и отправляется на бэкенд фоновой синхронизацией (`clientId` защищает от дублей, `SyncManager` + периодический `WorkManager` доставляют очередь после перезапуска), отклонённые сервером записи (`ERROR`) показывают причину и кнопку «Повторить», а общий баннер показывает «Нет связи с сервером» / «Данные синхронизируются». Запуск в эмуляторе и сценарий офлайн-синхронизации — в [`android/documentation/how_start_app.md`](android/documentation/how_start_app.md), команды и правила Android — в [`android/AGENTS.md`](android/AGENTS.md).
+Новые расходы сохраняются офлайн-first: запись сразу попадает в Room и отправляется на бэкенд фоновой синхронизацией (`clientId` защищает от дублей, `SyncManager` + периодический `WorkManager` доставляют очередь после выгрузки процесса, а после force-stop — при следующем запуске приложения), отклонённые сервером записи (`ERROR`) показывают причину и кнопку «Повторить», а общий баннер показывает «Нет связи с сервером» / «Данные синхронизируются». Запуск в эмуляторе и сценарий офлайн-синхронизации — в [`android/documentation/how_start_app.md`](android/documentation/how_start_app.md), команды и правила Android — в [`android/AGENTS.md`](android/AGENTS.md).
 
 ### Миграции БД
 
