@@ -1,6 +1,9 @@
 package spending.tracker.android.data.repository
 
 import android.util.Log
+import io.ktor.client.plugins.ClientRequestException
+import io.ktor.client.plugins.ServerResponseException
+import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -190,7 +193,11 @@ class SpendingRepositoryImpl(
         syncStatusStore.setSyncing(true)
         try {
             for (local in pending) {
-                dao.updateSyncStatus(local.localId, SpendingSyncStatus.SYNCING, local.lastError)
+                // Пока связь не подтверждена, не показываем на карточке «Синхронизируется…»,
+                // иначе оно противоречит баннеру «Нет связи с сервером» на время запроса.
+                if (syncStatusStore.serverReachable.value != false) {
+                    dao.updateSyncStatus(local.localId, SpendingSyncStatus.SYNCING, local.lastError)
+                }
                 val request = SpendingRequest(
                     amount = local.amount,
                     categoryId = local.categoryId,
@@ -219,14 +226,22 @@ class SpendingRepositoryImpl(
                 } catch (e: Throwable) {
                     if (e.isServerUnavailable()) {
                         // Сеть/сервер недоступны: запись остаётся pending до следующего ретрая.
-                        dao.updateSyncStatus(local.localId, SpendingSyncStatus.PENDING, e.message)
+                        dao.updateSyncStatus(
+                            local.localId,
+                            SpendingSyncStatus.PENDING,
+                            NETWORK_ERROR_MESSAGE,
+                        )
                         syncStatusStore.setServerReachable(false)
                         Log.w(TAG, "syncPending network failed localId=${local.localId}", e)
                         return@withLock Result.failure(e)
                     }
                     // Ответ сервера с ошибкой (4xx/5xx) или иной несетевой сбой: сохраняем
-                    // причину, идём дальше по очереди; повтор только вручную.
-                    dao.updateSyncStatus(local.localId, SpendingSyncStatus.ERROR, e.message)
+                    // короткую причину для карточки, идём дальше по очереди; повтор только вручную.
+                    dao.updateSyncStatus(
+                        local.localId,
+                        SpendingSyncStatus.ERROR,
+                        e.toUserMessage(),
+                    )
                     syncStatusStore.setServerReachable(true)
                     Log.w(TAG, "syncPending failed localId=${local.localId}", e)
                 }
@@ -257,7 +272,28 @@ class SpendingRepositoryImpl(
      */
     private fun Throwable.isServerUnavailable(): Boolean = this is IOException
 
+    /**
+     * Короткая человекочитаемая причина для карточки вместо технического текста Ktor.
+     * Полный `e.message` остаётся в логе (`Log.w`).
+     */
+    private fun Throwable.toUserMessage(): String = when (this) {
+        is ClientRequestException -> {
+            if (response.status == HttpStatusCode.NotFound && message?.contains("Category") == true) {
+                CATEGORY_UNAVAILABLE_MESSAGE
+            } else {
+                SERVER_REJECTED_MESSAGE
+            }
+        }
+        is ServerResponseException -> SERVER_ERROR_MESSAGE
+        is IOException -> NETWORK_ERROR_MESSAGE
+        else -> SERVER_ERROR_MESSAGE
+    }
+
     private companion object {
         const val TAG = "SpendingRepository"
+        const val NETWORK_ERROR_MESSAGE = "Нет связи с сервером"
+        const val SERVER_REJECTED_MESSAGE = "Сервер отклонил расход"
+        const val CATEGORY_UNAVAILABLE_MESSAGE = "Категория удалена или недоступна"
+        const val SERVER_ERROR_MESSAGE = "Ошибка ответа сервера"
     }
 }

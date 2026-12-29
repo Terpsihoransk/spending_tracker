@@ -36,6 +36,11 @@ val Positive = Color(0xFF10B981)            // зелёный (без измен
 val Negative = Color(0xFFEF4444)            // красный (без изменений)
 val Warning = Color(0xFFF59E0B)             // оранжевый (без изменений)
 
+// --- Подписи статусов синхронизации на карточке (контраст на SurfaceDark >= 4.5:1) ---
+val SyncStatusPending = Color(0xFFE4A8D8)   // ~6.8:1 на SurfaceDark
+val SyncStatusSyncing = Color(0xFFB6BFE0)   // ~7.2:1 на SurfaceDark
+val SyncStatusError = Color(0xFFFCA5A5)     // ~6.9:1 на SurfaceDark
+
 // --- Цвета категорий для PieChart / StatCard ---
 // Приглушённые, гармоничные оттенки
 val CategoryColors: List<Color> = listOf(

@@ -1,5 +1,6 @@
 package spending.tracker.android.presentation.screen.categories
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import spending.tracker.android.R
 import spending.tracker.android.domain.model.Category
 import spending.tracker.android.domain.model.SubCategory
 import spending.tracker.android.domain.usecase.AddCategoryUseCase
@@ -36,7 +38,7 @@ data class CategoryWithSubs(
 data class CategoriesUiState(
     val items: List<CategoryWithSubs> = emptyList(),
     val expandedIds: Set<Long> = emptySet(),
-    val errorMessage: String? = null,
+    @StringRes val errorMessageRes: Int? = null,
     val isLoading: Boolean = false,
     val isRefreshing: Boolean = false,
 )
@@ -57,7 +59,7 @@ class CategoriesViewModel(
 ) : ViewModel() {
 
     private val expanded = MutableStateFlow<Set<Long>>(emptySet())
-    private val error = MutableStateFlow<String?>(null)
+    private val error = MutableStateFlow<Int?>(null)
     private val isLoading = MutableStateFlow(false)
     private val isRefreshing = MutableStateFlow(false)
 
@@ -79,7 +81,7 @@ class CategoriesViewModel(
         CategoriesUiState(
             items = cats.map { CategoryWithSubs(it, emptyList()) },
             expandedIds = exp,
-            errorMessage = err,
+            errorMessageRes = err,
             isLoading = loading,
             isRefreshing = refreshing,
         )
@@ -95,7 +97,7 @@ class CategoriesViewModel(
                 if (email != null) {
                     isLoading.value = true
                     refreshCategories(email)
-                        .onFailure { error.value = it.toUserMessage(REFRESH_CATEGORIES_ERROR) }
+                        .onFailure { error.value = it.toUserMessage(R.string.error_refresh_categories) }
                     isLoading.value = false
                 }
             }
@@ -113,7 +115,7 @@ class CategoriesViewModel(
             if (email != null) {
                 viewModelScope.launch {
                     refreshSubCategories(email, categoryId)
-                        .onFailure { error.value = it.toUserMessage(REFRESH_SUBCATEGORIES_ERROR) }
+                        .onFailure { error.value = it.toUserMessage(R.string.error_refresh_subcategories) }
                 }
             }
             expanded.value + categoryId
@@ -126,7 +128,7 @@ class CategoriesViewModel(
         val email = userEmail.value ?: return
         viewModelScope.launch {
             addCategory(email, name)
-                .onFailure { error.value = it.toUserMessage(SAVE_CATEGORY_ERROR) }
+                .onFailure { error.value = it.toUserMessage(R.string.error_save_category) }
         }
     }
 
@@ -134,7 +136,7 @@ class CategoriesViewModel(
         val email = userEmail.value ?: return
         viewModelScope.launch {
             updateCategory(email, id, name)
-                .onFailure { error.value = it.toUserMessage(SAVE_CATEGORY_ERROR) }
+                .onFailure { error.value = it.toUserMessage(R.string.error_save_category) }
         }
     }
 
@@ -143,9 +145,9 @@ class CategoriesViewModel(
         viewModelScope.launch {
             deleteCategory(email, id).onFailure { e ->
                 error.value = if (e.message?.contains("409") == true) {
-                    "Категория не была удалена"
+                    R.string.error_category_in_use
                 } else {
-                    e.toUserMessage(DELETE_CATEGORY_ERROR)
+                    e.toUserMessage(R.string.error_delete_category)
                 }
             }
         }
@@ -157,7 +159,7 @@ class CategoriesViewModel(
         val email = userEmail.value ?: return
         viewModelScope.launch {
             addSubCategory(email, categoryId, name)
-                .onFailure { error.value = it.toUserMessage(SAVE_SUBCATEGORY_ERROR) }
+                .onFailure { error.value = it.toUserMessage(R.string.error_save_subcategory) }
         }
     }
 
@@ -165,7 +167,7 @@ class CategoriesViewModel(
         val email = userEmail.value ?: return
         viewModelScope.launch {
             updateSubCategory(email, id, categoryId, name)
-                .onFailure { error.value = it.toUserMessage(SAVE_SUBCATEGORY_ERROR) }
+                .onFailure { error.value = it.toUserMessage(R.string.error_save_subcategory) }
         }
     }
 
@@ -174,9 +176,9 @@ class CategoriesViewModel(
         viewModelScope.launch {
             deleteSubCategory(email, id).onFailure { e ->
                 error.value = if (e.message?.contains("409") == true) {
-                    "Подкатегория не была удалена"
+                    R.string.error_subcategory_in_use
                 } else {
-                    e.toUserMessage(DELETE_SUBCATEGORY_ERROR)
+                    e.toUserMessage(R.string.error_delete_subcategory)
                 }
             }
         }
@@ -197,7 +199,7 @@ class CategoriesViewModel(
             try {
                 refreshCategories(email).getOrThrow()
             } catch (e: Exception) {
-                error.value = e.toUserMessage(REFRESH_CATEGORIES_ERROR)
+                error.value = e.toUserMessage(R.string.error_refresh_categories)
             } finally {
                 isRefreshing.value = false
             }
@@ -205,16 +207,7 @@ class CategoriesViewModel(
     }
 
     /** Сетевые сбои и таймауты — без технических деталей (URL, стек OkHttp/Ktor). */
-    private fun Throwable.toUserMessage(fallback: String): String =
-        if (this is IOException) NETWORK_ERROR_MESSAGE else fallback
-
-    private companion object {
-        const val NETWORK_ERROR_MESSAGE = "Нет связи с сервером"
-        const val REFRESH_CATEGORIES_ERROR = "Не удалось обновить категории"
-        const val REFRESH_SUBCATEGORIES_ERROR = "Не удалось обновить подкатегории"
-        const val SAVE_CATEGORY_ERROR = "Не удалось сохранить категорию"
-        const val DELETE_CATEGORY_ERROR = "Не удалось удалить категорию"
-        const val SAVE_SUBCATEGORY_ERROR = "Не удалось сохранить подкатегорию"
-        const val DELETE_SUBCATEGORY_ERROR = "Не удалось удалить подкатегорию"
-    }
+    @StringRes
+    private fun Throwable.toUserMessage(@StringRes fallback: Int): Int =
+        if (this is IOException) R.string.error_no_connection else fallback
 }

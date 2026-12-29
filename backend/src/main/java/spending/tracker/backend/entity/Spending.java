@@ -1,5 +1,6 @@
 package spending.tracker.backend.entity;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -39,6 +40,7 @@ public class Spending {
     private String description;
 
     /** Клиентский UUID для идемпотентной повторной отправки офлайн-расходов. */
+    @Column(name = "client_id", length = 64)
     private String clientId;
 
     @ManyToOne(fetch = FetchType.LAZY)

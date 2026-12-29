@@ -4,7 +4,7 @@ import java.math.BigDecimal
 import java.time.LocalDate
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FloatingActionButton
@@ -35,6 +36,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import spending.tracker.android.R
 import spending.tracker.android.domain.model.SpendingSyncStatus
+import spending.tracker.android.presentation.theme.SyncStatusError
+import spending.tracker.android.presentation.theme.SyncStatusPending
+import spending.tracker.android.presentation.theme.SyncStatusSyncing
 import spending.tracker.android.util.formatMoney
 import spending.tracker.android.util.formatRelativeDate
 
@@ -59,7 +63,7 @@ fun SpendingCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface,
         ),
@@ -106,25 +110,25 @@ fun SpendingCard(
                     SpendingSyncStatus.PENDING -> Text(
                         text = stringResource(R.string.spending_pending_sync),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.tertiary,
+                        color = SyncStatusPending,
                     )
                     SpendingSyncStatus.SYNCING -> Text(
                         text = stringResource(R.string.spending_syncing),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.outline,
+                        color = SyncStatusSyncing,
                     )
                     SpendingSyncStatus.ERROR -> Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = stringResource(R.string.spending_sync_error),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.error,
+                                color = SyncStatusError,
                             )
                             if (!lastError.isNullOrBlank()) {
                                 Text(
                                     text = lastError,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.error,
+                                    color = SyncStatusError,
                                     maxLines = 2,
                                     overflow = TextOverflow.Ellipsis,
                                 )
@@ -132,6 +136,9 @@ fun SpendingCard(
                         }
                         TextButton(
                             onClick = onRetry,
+                            colors = ButtonDefaults.textButtonColors(
+                                contentColor = MaterialTheme.colorScheme.primaryContainer,
+                            ),
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
                         ) {
                             Text(text = stringResource(R.string.spending_retry))

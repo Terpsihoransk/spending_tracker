@@ -131,7 +131,9 @@ class SpendingRepositoryImplTest {
         // Попытка отправки без сети: запись остаётся pending, связь помечена недоступной.
         val sync = repo.syncPendingSpendings(email)
         assertTrue(sync.isFailure)
-        assertEquals(SpendingSyncStatus.PENDING, dao.getByLocalId(created.id)!!.syncStatus)
+        val failed = dao.getByLocalId(created.id)!!
+        assertEquals(SpendingSyncStatus.PENDING, failed.syncStatus)
+        assertEquals("Нет связи с сервером", failed.lastError)
         assertEquals(false, store.serverReachable.value)
     }
 
@@ -290,7 +292,7 @@ class SpendingRepositoryImplTest {
         val first = dao.getByLocalId(firstId)!!
         val second = dao.getByLocalId(secondId)!!
         assertEquals(SpendingSyncStatus.ERROR, first.syncStatus)
-        assertNotNull(first.lastError)
+        assertEquals("Сервер отклонил расход", first.lastError)
         assertEquals(SpendingSyncStatus.SYNCED, second.syncStatus)
         assertEquals(55L, second.remoteId)
         // Отклонённая запись не попадает в автоочередь повтора.
@@ -358,7 +360,7 @@ class SpendingRepositoryImplTest {
         assertEquals(1, calls)
         val failed = dao.getByLocalId(localId)!!
         assertEquals(SpendingSyncStatus.ERROR, failed.syncStatus)
-        assertNotNull(failed.lastError)
+        assertEquals("Сервер отклонил расход", failed.lastError)
 
         // Автоматическая синхронизация не шлёт POST для ERROR.
         assertTrue(repo.syncPendingSpendings(email).isSuccess)
@@ -397,8 +399,132 @@ class SpendingRepositoryImplTest {
         assertTrue("sync failed: ${result.exceptionOrNull()}", result.isSuccess)
         val row = dao.getByLocalId(localId)!!
         assertEquals(SpendingSyncStatus.ERROR, row.syncStatus)
-        assertNotNull(row.lastError)
+        assertEquals("Ошибка ответа сервера", row.lastError)
         // Сбой не сетевой: сервер считаем доступным, запись уходит в ERROR.
         assertEquals(true, store.serverReachable.value)
+    }
+
+    @Test
+    fun `syncPending missing category shows human readable error`() = runTest {
+        val scope = CoroutineScope(SupervisorJob()).also { it.cancel() }
+        val localId = dao.upsertSpending(
+            SpendingEntity(
+                localId = 0, amount = "10", categoryId = 99, categoryName = "",
+                subCategoryId = null, subCategoryName = null, date = "2025-01-01",
+                description = null, userEmail = email, clientId = "category-client",
+                syncStatus = SpendingSyncStatus.PENDING,
+            )
+        )
+        val repo = createRepo(
+            handler = {
+                HttpStatusCode.NotFound to
+                    """{"status":404,"error":"RESOURCE_NOT_FOUND","message":"Category not found with id: '99'"}"""
+            },
+            scope = scope,
+        )
+
+        assertTrue(repo.syncPendingSpendings(email).isSuccess)
+        val row = dao.getByLocalId(localId)!!
+        assertEquals(SpendingSyncStatus.ERROR, row.syncStatus)
+        assertEquals("Категория удалена или недоступна", row.lastError)
+    }
+
+    @Test
+    fun `syncPending keeps PENDING while server unreachable during retry`() = runTest {
+        val scope = CoroutineScope(SupervisorJob()).also { it.cancel() }
+        val localId = dao.upsertSpending(
+            SpendingEntity(
+                localId = 0, amount = "10", categoryId = 1, categoryName = "",
+                subCategoryId = null, subCategoryName = null, date = "2025-01-01",
+                description = null, userEmail = email, clientId = "offline-retry",
+                syncStatus = SpendingSyncStatus.PENDING,
+            )
+        )
+        store.setServerReachable(false)
+        var statusDuringRequest: SpendingSyncStatus? = null
+        val engine = MockEngine {
+            statusDuringRequest = dao.getByLocalId(localId)?.syncStatus
+            throw IOException("timeout")
+        }
+        val client = HttpClient(engine) {
+            expectSuccess = true
+            install(ContentNegotiation) {
+                json(Json { ignoreUnknownKeys = true; isLenient = true; encodeDefaults = true })
+            }
+            defaultRequest {
+                url("http://localhost/api/v1/")
+                contentType(ContentType.Application.Json)
+            }
+        }
+        val repo = SpendingRepositoryImpl(dao, SpendingApi(client), store, scope)
+
+        val result = repo.syncPendingSpendings(email)
+
+        assertTrue(result.isFailure)
+        // Пока связи нет, карточка не должна показывать «Синхронизируется…»
+        // одновременно с баннером «Нет связи с сервером».
+        assertEquals(SpendingSyncStatus.PENDING, statusDuringRequest)
+        assertEquals(SpendingSyncStatus.PENDING, dao.getByLocalId(localId)!!.syncStatus)
+        assertEquals(false, store.serverReachable.value)
+    }
+
+    @Test
+    fun `lost response retries with same clientId and syncs single record`() = runTest {
+        val scope = CoroutineScope(SupervisorJob()).also { it.cancel() }
+        val bodies = mutableListOf<String>()
+        var calls = 0
+        val engine = MockEngine { request ->
+            val body = (request.body as TextContent).text
+            bodies += body
+            calls++
+            if (calls == 1) {
+                // Сервер принял POST, но ответ потерян по таймауту.
+                throw IOException("request timeout")
+            }
+            val clientId = Json.parseToJsonElement(body)
+                .jsonObject["clientId"]?.jsonPrimitive?.content
+            respond(
+                content = successResponse(555, clientId),
+                status = HttpStatusCode.OK,
+                headers = headersOf(HttpHeaders.ContentType, "application/json"),
+            )
+        }
+        val client = HttpClient(engine) {
+            expectSuccess = true
+            install(ContentNegotiation) {
+                json(Json { ignoreUnknownKeys = true; isLenient = true; encodeDefaults = true })
+            }
+            defaultRequest {
+                url("http://localhost/api/v1/")
+                contentType(ContentType.Application.Json)
+            }
+        }
+        val repo = SpendingRepositoryImpl(dao, SpendingApi(client), store, scope)
+
+        val created = repo.addSpending(email, BigDecimal("150.0"), 1, null, "lunch").getOrThrow()
+        val storedClientId = dao.getByLocalId(created.id)!!.clientId
+
+        // Первая отправка не получила ответ: запись остаётся pending с тем же clientId.
+        assertTrue(repo.syncPendingSpendings(email).isFailure)
+        val afterLostResponse = dao.getByLocalId(created.id)!!
+        assertEquals(SpendingSyncStatus.PENDING, afterLostResponse.syncStatus)
+        assertEquals(storedClientId, afterLostResponse.clientId)
+        assertNull(afterLostResponse.remoteId)
+        assertEquals(false, store.serverReachable.value)
+
+        // Повторная отправка с тем же clientId получает уже созданную запись.
+        assertTrue(repo.syncPendingSpendings(email).isSuccess)
+        val synced = dao.getByLocalId(created.id)!!
+        assertEquals(SpendingSyncStatus.SYNCED, synced.syncStatus)
+        assertEquals(555L, synced.remoteId)
+        assertEquals(storedClientId, synced.clientId)
+        assertEquals(1, dao.observeSpendings(email).first().size)
+
+        assertEquals(2, bodies.size)
+        bodies.forEach { body ->
+            val sentClientId = Json.parseToJsonElement(body)
+                .jsonObject["clientId"]?.jsonPrimitive?.content
+            assertEquals(storedClientId, sentClientId)
+        }
     }
 }

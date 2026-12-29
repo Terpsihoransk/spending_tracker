@@ -16,8 +16,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -29,45 +32,56 @@ fun SyncStatusBanner(
     indicator: SyncIndicator,
     modifier: Modifier = Modifier,
 ) {
-    if (indicator == SyncIndicator.NONE) return
+    val statusText = when (indicator) {
+        SyncIndicator.OFFLINE -> stringResource(R.string.sync_status_offline)
+        SyncIndicator.SYNCING -> stringResource(R.string.sync_status_syncing)
+        SyncIndicator.NONE -> ""
+    }
 
+    // Узел live region всегда смонтирован: TalkBack надёжнее озвучивает смену
+    // contentDescription, чем вставку нового узла в дерево семантики.
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            // Live region: TalkBack озвучивает появление и смену статуса.
-            .semantics { liveRegion = LiveRegionMode.Polite },
-        color = MaterialTheme.colorScheme.secondaryContainer,
+            .semantics {
+                liveRegion = LiveRegionMode.Polite
+                contentDescription = statusText
+            },
+        color = if (indicator == SyncIndicator.NONE) {
+            Color.Transparent
+        } else {
+            MaterialTheme.colorScheme.secondaryContainer
+        },
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            when (indicator) {
-                SyncIndicator.OFFLINE -> {
-                    Icon(
-                        imageVector = Icons.Default.CloudOff,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(R.string.sync_status_offline),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
+        if (indicator != SyncIndicator.NONE) {
+            Row(
+                modifier = Modifier
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .clearAndSetSemantics {},
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                when (indicator) {
+                    SyncIndicator.OFFLINE -> {
+                        Icon(
+                            imageVector = Icons.Default.CloudOff,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                    SyncIndicator.SYNCING -> {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            strokeWidth = 2.dp,
+                        )
+                    }
+                    SyncIndicator.NONE -> Unit
                 }
-                SyncIndicator.SYNCING -> {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(16.dp),
-                        strokeWidth = 2.dp,
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(R.string.sync_status_syncing),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-                SyncIndicator.NONE -> Unit
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = statusText,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
             }
         }
     }

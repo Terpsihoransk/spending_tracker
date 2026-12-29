@@ -26,6 +26,8 @@ class FakeSpendingRepository : SpendingRepository {
     var failAddWith: Throwable? = null
     var failUpdateWith: Throwable? = null
     var failDeleteWith: Throwable? = null
+    var failRefreshWith: Throwable? = null
+    var failRetryWith: Throwable? = null
 
     fun seed(userEmail: String, spendings: List<Spending>) {
         state.value += (userEmail to spendings)
@@ -37,6 +39,7 @@ class FakeSpendingRepository : SpendingRepository {
 
     override suspend fun refreshSpendings(userEmail: String): Result<Unit> {
         refreshCalls++
+        failRefreshWith?.let { return Result.failure(it) }
         return Result.success(Unit)
     }
 
@@ -109,6 +112,7 @@ class FakeSpendingRepository : SpendingRepository {
 
     override suspend fun retrySpending(userEmail: String, localId: Long): Result<Unit> {
         retryCalls++
+        failRetryWith?.let { return Result.failure(it) }
         return Result.success(Unit)
     }
 }
