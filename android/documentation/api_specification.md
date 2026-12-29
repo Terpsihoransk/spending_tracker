@@ -29,14 +29,14 @@ Email валидируется через `ValidEmailHeader` аннотацие�
 ### POST `/user`
 Создание нового пользователя
 
-**Request Body** — [`UserRequest`](../backend/src/main/java/spending/tracker/backend/dto/UserRequest.java):
+**Request Body** — [`UserRequest`](../../backend/src/main/java/spending/tracker/backend/dto/UserRequest.java):
 ```json
 {
   "email": "user@example.com"
 }
 ```
 
-**Response** — [`UserResponse`](../backend/src/main/java/spending/tracker/backend/dto/UserResponse.java) (200 OK):
+**Response** — [`UserResponse`](../../backend/src/main/java/spending/tracker/backend/dto/UserResponse.java) (200 OK):
 ```json
 {
   "id": 1,
@@ -52,7 +52,7 @@ Email валидируется через `ValidEmailHeader` аннотацие�
 ### GET `/user`
 Получение списка всех пользователей
 
-**Response** — массив [`UserResponse`](../backend/src/main/java/spending/tracker/backend/dto/UserResponse.java) (200 OK):
+**Response** — массив [`UserResponse`](../../backend/src/main/java/spending/tracker/backend/dto/UserResponse.java) (200 OK):
 ```json
 [
   {
@@ -74,7 +74,7 @@ Email валидируется через `ValidEmailHeader` аннотацие�
 **Headers**:
 - `X-User-Email`: `user@example.com`
 
-**Response** — массив [`CategoryResponse`](../backend/src/main/java/spending/tracker/backend/dto/CategoryResponse.java) (200 OK):
+**Response** — массив [`CategoryResponse`](../../backend/src/main/java/spending/tracker/backend/dto/CategoryResponse.java) (200 OK):
 ```json
 [
   {
@@ -96,7 +96,7 @@ Email валидируется через `ValidEmailHeader` аннотацие�
 **Headers**:
 - `X-User-Email`: `user@example.com`
 
-**Response** — [`CategoryResponse`](../backend/src/main/java/spending/tracker/backend/dto/CategoryResponse.java) (200 OK):
+**Response** — [`CategoryResponse`](../../backend/src/main/java/spending/tracker/backend/dto/CategoryResponse.java) (200 OK):
 ```json
 {
   "id": 1,
@@ -116,14 +116,14 @@ Email валидируется через `ValidEmailHeader` аннотацие�
 **Headers**:
 - `X-User-Email`: `user@example.com`
 
-**Request Body** — [`CategoryRequest`](../backend/src/main/java/spending/tracker/backend/dto/CategoryRequest.java):
+**Request Body** — [`CategoryRequest`](../../backend/src/main/java/spending/tracker/backend/dto/CategoryRequest.java):
 ```json
 {
   "name": "Food"
 }
 ```
 
-**Response** — [`CategoryResponse`](../backend/src/main/java/spending/tracker/backend/dto/CategoryResponse.java) (200 OK):
+**Response** — [`CategoryResponse`](../../backend/src/main/java/spending/tracker/backend/dto/CategoryResponse.java) (200 OK):
 ```json
 {
   "id": 1,
@@ -147,14 +147,14 @@ Email валидируется через `ValidEmailHeader` аннотацие�
 **Headers**:
 - `X-User-Email`: `user@example.com`
 
-**Request Body** — [`CategoryRequest`](../backend/src/main/java/spending/tracker/backend/dto/CategoryRequest.java):
+**Request Body** — [`CategoryRequest`](../../backend/src/main/java/spending/tracker/backend/dto/CategoryRequest.java):
 ```json
 {
   "name": "Updated Food"
 }
 ```
 
-**Response** — [`CategoryResponse`](../backend/src/main/java/spending/tracker/backend/dto/CategoryResponse.java) (200 OK):
+**Response** — [`CategoryResponse`](../../backend/src/main/java/spending/tracker/backend/dto/CategoryResponse.java) (200 OK):
 ```json
 {
   "id": 1,
@@ -200,7 +200,7 @@ Email валидируется через `ValidEmailHeader` аннотацие�
 **Headers**:
 - `X-User-Email`: `user@example.com`
 
-**Response** — массив [`SubCategoryResponse`](../backend/src/main/java/spending/tracker/backend/dto/SubCategoryResponse.java) (200 OK):
+**Response** — массив [`SubCategoryResponse`](../../backend/src/main/java/spending/tracker/backend/dto/SubCategoryResponse.java) (200 OK):
 ```json
 [
   {
@@ -220,7 +220,7 @@ Email валидируется через `ValidEmailHeader` аннотацие�
 **Headers**:
 - `X-User-Email`: `user@example.com`
 
-**Request Body** — [`SubCategoryRequest`](../backend/src/main/java/spending/tracker/backend/dto/SubCategoryRequest.java):
+**Request Body** — [`SubCategoryRequest`](../../backend/src/main/java/spending/tracker/backend/dto/SubCategoryRequest.java):
 ```json
 {
   "name": "Restaurants",
@@ -228,7 +228,7 @@ Email валидируется через `ValidEmailHeader` аннотацие�
 }
 ```
 
-**Response** — [`SubCategoryResponse`](../backend/src/main/java/spending/tracker/backend/dto/SubCategoryResponse.java) (200 OK):
+**Response** — [`SubCategoryResponse`](../../backend/src/main/java/spending/tracker/backend/dto/SubCategoryResponse.java) (200 OK):
 ```json
 {
   "id": 1,
@@ -253,7 +253,7 @@ Email валидируется через `ValidEmailHeader` аннотацие�
 **Headers**:
 - `X-User-Email`: `user@example.com`
 
-**Request Body** — [`SubCategoryRequest`](../backend/src/main/java/spending/tracker/backend/dto/SubCategoryRequest.java):
+**Request Body** — [`SubCategoryRequest`](../../backend/src/main/java/spending/tracker/backend/dto/SubCategoryRequest.java):
 ```json
 {
   "name": "Updated Restaurants",
@@ -261,7 +261,7 @@ Email валидируется через `ValidEmailHeader` аннотацие�
 }
 ```
 
-**Response** — [`SubCategoryResponse`](../backend/src/main/java/spending/tracker/backend/dto/SubCategoryResponse.java) (200 OK):
+**Response** — [`SubCategoryResponse`](../../backend/src/main/java/spending/tracker/backend/dto/SubCategoryResponse.java) (200 OK):
 ```json
 {
   "id": 1,
@@ -305,7 +305,7 @@ Email валидируется через `ValidEmailHeader` аннотацие�
 **Headers**:
 - `X-User-Email`: `user@example.com`
 
-**Response** — массив [`SpendingResponse`](../backend/src/main/java/spending/tracker/backend/dto/SpendingResponse.java) (200 OK):
+**Response** — массив [`SpendingResponse`](../../backend/src/main/java/spending/tracker/backend/dto/SpendingResponse.java) (200 OK):
 ```json
 [
   {
@@ -317,7 +317,8 @@ Email валидируется через `ValidEmailHeader` аннотацие�
     "subcategoryName": "Restaurants",
     "date": "2024-01-15",
     "description": "Lunch at restaurant",
-    "userEmail": "user@example.com"
+    "userEmail": "user@example.com",
+    "clientId": null
   }
 ]
 ```
@@ -333,7 +334,7 @@ Email валидируется через `ValidEmailHeader` аннотацие�
 **Headers**:
 - `X-User-Email`: `user@example.com`
 
-**Response** — [`SpendingResponse`](../backend/src/main/java/spending/tracker/backend/dto/SpendingResponse.java) (200 OK):
+**Response** — [`SpendingResponse`](../../backend/src/main/java/spending/tracker/backend/dto/SpendingResponse.java) (200 OK):
 ```json
 {
   "id": 1,
@@ -344,7 +345,8 @@ Email валидируется через `ValidEmailHeader` аннотацие�
   "subcategoryName": "Restaurants",
   "date": "2024-01-15",
   "description": "Lunch at restaurant",
-  "userEmail": "user@example.com"
+  "userEmail": "user@example.com",
+  "clientId": null
 }
 ```
 
@@ -359,19 +361,23 @@ Email валидируется через `ValidEmailHeader` аннотацие�
 **Headers**:
 - `X-User-Email`: `user@example.com`
 
-**Request Body** — [`SpendingRequest`](../backend/src/main/java/spending/tracker/backend/dto/SpendingRequest.java):
+**Request Body** — [`SpendingRequest`](../../backend/src/main/java/spending/tracker/backend/dto/SpendingRequest.java):
 ```json
 {
   "amount": 150.00,
   "categoryId": 1,
   "subcategoryId": 2,
-  "description": "Lunch at restaurant"
+  "description": "Lunch at restaurant",
+  "date": "2025-02-03",
+  "clientId": "3f1c9a7e-2b4d-4f1a-9c3e-7d2a1b0c4e5f"
 }
 ```
 
-**Примечание**: Поле `date` не передаётся — устанавливается автоматически как текущая дата сервера.
+**Примечания**:
+- Поле `date` опционально: если не передано — устанавливается текущая дата сервера (онлайн-создание). Офлайн-клиент передаёт дату создания расхода.
+- Поле `clientId` опционально: клиентский UUID для идемпотентности. Повторный `POST` с тем же `clientId` того же пользователя не создаёт дубликат, а возвращает уже созданную запись (200 OK).
 
-**Response** — [`SpendingResponse`](../backend/src/main/java/spending/tracker/backend/dto/SpendingResponse.java) (200 OK):
+**Response** — [`SpendingResponse`](../../backend/src/main/java/spending/tracker/backend/dto/SpendingResponse.java) (200 OK):
 ```json
 {
   "id": 1,
@@ -380,9 +386,10 @@ Email валидируется через `ValidEmailHeader` аннотацие�
   "categoryName": "Food",
   "subcategoryId": 2,
   "subcategoryName": "Restaurants",
-  "date": "2024-01-15",
+  "date": "2025-02-03",
   "description": "Lunch at restaurant",
-  "userEmail": "user@example.com"
+  "userEmail": "user@example.com",
+  "clientId": "3f1c9a7e-2b4d-4f1a-9c3e-7d2a1b0c4e5f"
 }
 ```
 
@@ -401,7 +408,7 @@ Email валидируется через `ValidEmailHeader` аннотацие�
 **Headers**:
 - `X-User-Email`: `user@example.com`
 
-**Request Body** — [`SpendingRequest`](../backend/src/main/java/spending/tracker/backend/dto/SpendingRequest.java):
+**Request Body** — [`SpendingRequest`](../../backend/src/main/java/spending/tracker/backend/dto/SpendingRequest.java):
 ```json
 {
   "amount": 200.00,
@@ -414,7 +421,7 @@ Email валидируется через `ValidEmailHeader` аннотацие�
 
 > **Note**: Поле `date` является опциональным. Если передано — дата будет обновлена, иначе останется прежней.
 
-**Response** — [`SpendingResponse`](../backend/src/main/java/spending/tracker/backend/dto/SpendingResponse.java) (200 OK):
+**Response** — [`SpendingResponse`](../../backend/src/main/java/spending/tracker/backend/dto/SpendingResponse.java) (200 OK):
 ```json
 {
   "id": 1,
@@ -425,7 +432,8 @@ Email валидируется через `ValidEmailHeader` аннотацие�
   "subcategoryName": "Restaurants",
   "date": "2024-01-15",
   "description": "Updated description",
-  "userEmail": "user@example.com"
+  "userEmail": "user@example.com",
+  "clientId": null
 }
 ```
 
@@ -465,19 +473,19 @@ Email валидируется через `ValidEmailHeader` аннотацие�
 
 | Модуль | Метод | Эндпоинт | Описание | Request Body | Response |
 |--------|-------|----------|----------|--------------|----------|
-| User | POST | `/user` | Создать пользователя | [`UserRequest`](../backend/src/main/java/spending/tracker/backend/dto/UserRequest.java) | [`UserResponse`](../backend/src/main/java/spending/tracker/backend/dto/UserResponse.java) |
-| User | GET | `/user` | Получить всех пользователей | — | [`UserResponse[]`](../backend/src/main/java/spending/tracker/backend/dto/UserResponse.java) |
-| Category | GET | `/categories` | Получить категории пользователя | — | [`CategoryResponse[]`](../backend/src/main/java/spending/tracker/backend/dto/CategoryResponse.java) |
-| Category | GET | `/categories/{id}` | Получить категорию по ID | — | [`CategoryResponse`](../backend/src/main/java/spending/tracker/backend/dto/CategoryResponse.java) |
-| Category | POST | `/categories` | Создать категорию | [`CategoryRequest`](../backend/src/main/java/spending/tracker/backend/dto/CategoryRequest.java) | [`CategoryResponse`](../backend/src/main/java/spending/tracker/backend/dto/CategoryResponse.java) |
-| Category | PUT | `/categories/{id}` | Обновить категорию | [`CategoryRequest`](../backend/src/main/java/spending/tracker/backend/dto/CategoryRequest.java) | [`CategoryResponse`](../backend/src/main/java/spending/tracker/backend/dto/CategoryResponse.java) |
+| User | POST | `/user` | Создать пользователя | [`UserRequest`](../../backend/src/main/java/spending/tracker/backend/dto/UserRequest.java) | [`UserResponse`](../../backend/src/main/java/spending/tracker/backend/dto/UserResponse.java) |
+| User | GET | `/user` | Получить всех пользователей | — | [`UserResponse[]`](../../backend/src/main/java/spending/tracker/backend/dto/UserResponse.java) |
+| Category | GET | `/categories` | Получить категории пользователя | — | [`CategoryResponse[]`](../../backend/src/main/java/spending/tracker/backend/dto/CategoryResponse.java) |
+| Category | GET | `/categories/{id}` | Получить категорию по ID | — | [`CategoryResponse`](../../backend/src/main/java/spending/tracker/backend/dto/CategoryResponse.java) |
+| Category | POST | `/categories` | Создать категорию | [`CategoryRequest`](../../backend/src/main/java/spending/tracker/backend/dto/CategoryRequest.java) | [`CategoryResponse`](../../backend/src/main/java/spending/tracker/backend/dto/CategoryResponse.java) |
+| Category | PUT | `/categories/{id}` | Обновить категорию | [`CategoryRequest`](../../backend/src/main/java/spending/tracker/backend/dto/CategoryRequest.java) | [`CategoryResponse`](../../backend/src/main/java/spending/tracker/backend/dto/CategoryResponse.java) |
 | Category | DELETE | `/categories/{id}` | Удалить категорию | — | 200 OK |
-| SubCategory | GET | `/subcategories?categoryId={id}` | Получить подкатегории категории | — | [`SubCategoryResponse[]`](../backend/src/main/java/spending/tracker/backend/dto/SubCategoryResponse.java) |
-| SubCategory | POST | `/subcategories` | Создать подкатегорию | [`SubCategoryRequest`](../backend/src/main/java/spending/tracker/backend/dto/SubCategoryRequest.java) | [`SubCategoryResponse`](../backend/src/main/java/spending/tracker/backend/dto/SubCategoryResponse.java) |
-| SubCategory | PUT | `/subcategories/{id}` | Обновить подкатегорию | [`SubCategoryRequest`](../backend/src/main/java/spending/tracker/backend/dto/SubCategoryRequest.java) | [`SubCategoryResponse`](../backend/src/main/java/spending/tracker/backend/dto/SubCategoryResponse.java) |
+| SubCategory | GET | `/subcategories?categoryId={id}` | Получить подкатегории категории | — | [`SubCategoryResponse[]`](../../backend/src/main/java/spending/tracker/backend/dto/SubCategoryResponse.java) |
+| SubCategory | POST | `/subcategories` | Создать подкатегорию | [`SubCategoryRequest`](../../backend/src/main/java/spending/tracker/backend/dto/SubCategoryRequest.java) | [`SubCategoryResponse`](../../backend/src/main/java/spending/tracker/backend/dto/SubCategoryResponse.java) |
+| SubCategory | PUT | `/subcategories/{id}` | Обновить подкатегорию | [`SubCategoryRequest`](../../backend/src/main/java/spending/tracker/backend/dto/SubCategoryRequest.java) | [`SubCategoryResponse`](../../backend/src/main/java/spending/tracker/backend/dto/SubCategoryResponse.java) |
 | SubCategory | DELETE | `/subcategories/{id}` | Удалить подкатегорию | — | 200 OK |
-| Spending | GET | `/spending` | Получить расходы пользователя | — | [`SpendingResponse[]`](../backend/src/main/java/spending/tracker/backend/dto/SpendingResponse.java) |
-| Spending | GET | `/spending/{id}` | Получить расход по ID | — | [`SpendingResponse`](../backend/src/main/java/spending/tracker/backend/dto/SpendingResponse.java) |
-| Spending | POST | `/spending` | Создать расход | [`SpendingRequest`](../backend/src/main/java/spending/tracker/backend/dto/SpendingRequest.java) | [`SpendingResponse`](../backend/src/main/java/spending/tracker/backend/dto/SpendingResponse.java) |
-| Spending | PUT | `/spending/{id}` | Обновить расход | [`SpendingRequest`](../backend/src/main/java/spending/tracker/backend/dto/SpendingRequest.java) | [`SpendingResponse`](../backend/src/main/java/spending/tracker/backend/dto/SpendingResponse.java) |
+| Spending | GET | `/spending` | Получить расходы пользователя | — | [`SpendingResponse[]`](../../backend/src/main/java/spending/tracker/backend/dto/SpendingResponse.java) |
+| Spending | GET | `/spending/{id}` | Получить расход по ID | — | [`SpendingResponse`](../../backend/src/main/java/spending/tracker/backend/dto/SpendingResponse.java) |
+| Spending | POST | `/spending` | Создать расход | [`SpendingRequest`](../../backend/src/main/java/spending/tracker/backend/dto/SpendingRequest.java) | [`SpendingResponse`](../../backend/src/main/java/spending/tracker/backend/dto/SpendingResponse.java) |
+| Spending | PUT | `/spending/{id}` | Обновить расход | [`SpendingRequest`](../../backend/src/main/java/spending/tracker/backend/dto/SpendingRequest.java) | [`SpendingResponse`](../../backend/src/main/java/spending/tracker/backend/dto/SpendingResponse.java) |
 | Spending | DELETE | `/spending/{id}` | Удалить расход | — | 200 OK |

@@ -16,7 +16,7 @@
 - **DI**: Все зависимости должны регистрироваться в `AppModule.kt` через Koin.
 
 ### 2. Работа с данными
-- Используйте паттерн **Offline-first**: данные сначала запрашиваются из сети, сохраняются в Room, и UI всегда подписывается на Flow из Room.
+- Используйте паттерн **Offline-first**: UI всегда подписывается на Flow из Room; `refreshSpendings` подтягивает список с сервера, а новые расходы сохраняются локально со статусом `PENDING` и уходят на `/api/v1/spending` фоновой синхронизацией. Обновление с сервера не удаляет и не перетирает несинхронизированные записи.
 - Для преобразования данных между слоями используйте мапперы в `util/Mappers.kt`.
 - При изменении схемы Room поднимайте `AppDatabase.version` в `data/local/database/AppDatabase.kt` и добавляйте явную `Migration` (как `MIGRATION_4_5` для локальных расходов и статусов синхронизации) в `di/AppModule.kt`. `fallbackToDestructiveMigration(dropAllTables = true)` оставлен только страховкой для неизвестных старых схем MVP; данные пользователя при штатном обновлении сохраняются.
 
@@ -40,6 +40,13 @@
 ### 7. Секреты и google-services.json
 - `android/app/google-services.json` не коммитить: файл указан в `.gitignore`, в CI восстанавливается из секрета репозитория `GOOGLE_SERVICES_JSON`.
 - Google API key из ранее закоммиченного файла желательно отозвать или заменить в Google Cloud Console и обновить секрет; подробности — в [`../documentation/history/google-services-key.md`](../documentation/history/google-services-key.md).
+
+### 8. Офлайн-синхронизация расходов
+- `SpendingEntity` — Room v5: `localId` (автоинкрементный PK для UI), `remoteId` (серверный id, nullable), `clientId` (UUID для идемпотентного `POST`), `syncStatus` (`PENDING` / `SYNCING` / `SYNCED` / `ERROR`), `lastError`. Для новых записей `addSpending` сразу сохраняет `PENDING` и возвращает успех, отправка идёт в фоне.
+- `SpendingRepositoryImpl.syncPendingSpendings` отправляет записи по одной (`POST /api/v1/spending` с `clientId` и `date`), после ответа заменяет локальную запись серверной (`replaceWithSynced` сохраняет `localId` и проставляет `SYNCED`). Сетевая ошибка оставляет `PENDING` и ставит `serverReachable = false`; ответ 4xx/5xx помечает запись `ERROR`, сохраняя `lastError`, и продолжает очередь; запись `ERROR` тоже остаётся в очереди на повтор.
+- `SyncManager` запускается в `SpendingTrackerApp`: `refresh` при старте и смене пользователя, по `ConnectivityManager.NetworkCallback.onAvailable` и каждые 30 с, пока сервер недоступен или есть pending-записи. `SyncStatusStore` хранит общее состояние, `SyncStatusViewModel` отдаёт `NONE`/`OFFLINE`/`SYNCING`, `SyncStatusBanner` в `MainActivity` показывает «Нет связи с сервером» / «Данные синхронизируются» на всех экранах. Нужны разрешения `INTERNET` и `ACCESS_NETWORK_STATE`.
+- `SpendingDao.syncForUser` удаляет только отсутствующие на сервере `SYNCED`-записи с `remoteId`; локальные `PENDING`/`SYNCING`/`ERROR` не удаляются и не перетираются ответом сервера. Повторный `POST` с тем же `clientId` на бэкенде возвращает существующую запись (уникальный индекс `user_id` + `client_id`, Liquibase V6).
+- Ограничение: автосинхронизация живёт в процессе приложения (после принудительной остановки очередь уйдёт при следующем запуске).
 
 ## Полезные команды
 - Сборка: `./gradlew assembleDebug`

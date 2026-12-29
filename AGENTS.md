@@ -45,6 +45,8 @@ Java 25 + Spring Boot 4.0.4, REST API, Spring Security, OAuth 2.0, JPA, PostgreS
 
 **Аутентификация**: email передаётся в заголовке `X-User-Email`, валидируется через `@ValidEmailHeader`
 
+`POST /api/v1/spending` принимает опциональные `clientId` и `date`. Повторный `POST` с тем же `clientId` того же пользователя возвращает уже созданную запись вместо дубля; `date` позволяет офлайн-клиенту передать дату расхода (без него ставится текущая дата сервера).
+
 **API Endpoints** (Swagger: `http://localhost:8081/swagger-ui/index.html`):
 
 | Модуль | Base URL | Описание |
@@ -59,6 +61,8 @@ Java 25 + Spring Boot 4.0.4, REST API, Spring Security, OAuth 2.0, JPA, PostgreS
 Kotlin + Jetpack Compose + Room (SQLite) + Ktor + Koin, Clean Architecture (Domain → Data → Presentation).
 Подключён в `android/` через `git subtree` из https://github.com/Terpsihoransk/spending-tracker-android (ветка `master`).
 Правила разработки Android — в [`android/AGENTS.md`](android/AGENTS.md).
+
+Расходы сохраняются офлайн-first: `addSpending` пишет запись в Room со статусом `PENDING` и сразу возвращает результат, а фоновая отправка (`SyncManager` + `SpendingRepositoryImpl.syncPendingSpendings`) шлёт `POST /api/v1/spending` с `clientId`; серверный `id` и `syncStatus = SYNCED` проставляются после ответа. Room версии 5 (`localId`, `remoteId`, `clientId`, `syncStatus`, явная `MIGRATION_4_5`), обновление списка с сервера не удаляет и не перетирает несинхронизированные записи. Автосинхронизация запускается при старте приложения, при появлении сети (`ACCESS_NETWORK_STATE`, `ConnectivityManager.NetworkCallback`) и по таймауту 30 с, пока сервер недоступен или есть pending-записи; общий баннер в `MainActivity` показывает «Нет связи с сервером» / «Данные синхронизируются». Подробнее — в [`android/documentation/how_start_app.md`](android/documentation/how_start_app.md).
 
 Синхронизация с исходным репозиторием:
 
@@ -102,6 +106,7 @@ erDiagram
         Long subcategory_id FK
         LocalDate date
         String description
+        String client_id
         Long user_id FK
     }
 
@@ -187,7 +192,7 @@ Controller -> Service -> DataService -> Repository
 
 - Продакшн-БД — PostgreSQL; параметры подключения берутся из переменных окружения (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`).
 - Миграции — Liquibase через `spring-boot-starter-liquibase`: автоконфигурация Spring Boot 4 запускает changelog при старте (`spring.liquibase.enabled: true` в `application.yml`), применённые changeset хранятся в таблице `DATABASECHANGELOG`. В `backend/pom.xml` указан стартер, прямой зависимости `liquibase-core` нет: `liquibase-core` 5.0.2 приходит транзитивно через `spring-boot-liquibase` 4.0.4.
-- Changelog: `backend/src/main/resources/db/changelog/db.changelog-master.xml` (изменения в `db/changelog/mvp1/`). V1–V4 создают таблицы, в них `createSequence` стоит перед `addDefaultValue` и добавлены `validCheckSum` старых контрольных сумм; V5 (`V5__drop_google_sheets_id_column.xml`) удаляет `users.google_sheets_id`, а если колонки нет — помечается `MARK_RAN`.
+- Changelog: `backend/src/main/resources/db/changelog/db.changelog-master.xml` (изменения в `db/changelog/mvp1/`). V1–V4 создают таблицы, в них `createSequence` стоит перед `addDefaultValue` и добавлены `validCheckSum` старых контрольных сумм; V5 (`V5__drop_google_sheets_id_column.xml`) удаляет `users.google_sheets_id`, а если колонки нет — помечается `MARK_RAN`; V6 (`V6__add_spending_client_id.xml`) добавляет `spendings.client_id` и уникальный индекс `idx_spendings_user_client_id` по `(user_id, client_id)` для идемпотентного создания офлайн-расходов.
 - В тестах Liquibase отключён, используется H2 in-memory (`application-test.yml`, `ddl-auto: create-drop`).
 
 ### Логирование и мониторинг

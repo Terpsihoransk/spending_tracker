@@ -29,7 +29,7 @@
 - [x] Передавать `X-User-Email` заголовок во всех запросах (кроме POST `/user`)
 - [x] Добавить Ktor `Logging` plugin для отладки
 - [x] Обработать 404 в `UserApi.getUserByEmail` через `ClientRequestException`
-- [x] `POST /spending` не передаёт `date` (сервер проставляет сам), `amount` в ответе — строка (BigDecimal)
+- [x] `POST /spending` передаёт `date` (дата расхода; с этапа 9 также `clientId`), `amount` в ответе — строка (BigDecimal)
 - [x] Эндпоинты соответствуют спеке: `/user`, `/categories`, `/subcategories`, `/spending`
 
 ## Этап 6: Репозитории и Мапперы
@@ -119,8 +119,8 @@
 - [x] Domain: `Category.userEmail`, `Spending.userEmail` + `categoryName`/`subCategoryName` из ответа
 - [x] Entity: `CategoryEntity.userEmail`, `SpendingEntity.userEmail`+`categoryName`+`subCategoryName`
 - [x] DAO: запросы по `userEmail`, CRUD-методы (`upsertCategory`, `deleteCategory`, и т.д.)
-- [x] Room v2, `fallbackToDestructiveMigration(true)` на время MVP
-- [x] `POST /spending` без поля `date` (ставит сервер), `amount` в ответе парсится из строки
+- [x] Room v2, `fallbackToDestructiveMigration(true)` на время MVP (с этапа 9 — Room v5 и явная `MIGRATION_4_5`, destructive остался страховкой)
+- [x] `POST /spending` передаёт `date` расхода и `clientId` (с этапа 9), `amount` в ответе парсится из строки
 - [x] `GET /user` возвращает список — `UserApi.getUserByEmail` ищет по email локально
 - [x] `syncUser` автоматически создаёт пользователя (POST `/user`), если его нет
 - [x] Добавлен `SubCategoryApi` + CRUD в `CategoryRepository` + отдельные UseCases
