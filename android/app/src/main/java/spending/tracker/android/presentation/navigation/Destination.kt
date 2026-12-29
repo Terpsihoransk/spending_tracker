@@ -46,7 +46,15 @@ sealed class Destination(
     )
 
     companion object {
-        /** Основные вкладки для BottomBar (в порядке мокапа). */
-        val bottomBarItems: List<Destination> = listOf(Spendings, Categories, Summary, Profile)
+        /**
+         * Основные вкладки для BottomBar (в порядке мокапа).
+         *
+         * Ленивая инициализация разрывает цикл: при первом обращении к
+         * [Spendings] (холодный старт с сохранённой сессией) JVM ещё
+         * инициализирует `Destination$Spendings`, и его `INSTANCE` равен null.
+         */
+        val bottomBarItems: List<Destination> by lazy {
+            listOf(Spendings, Categories, Summary, Profile)
+        }
     }
 }
