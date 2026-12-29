@@ -12,7 +12,8 @@ import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -45,11 +46,12 @@ class EmailEntryViewModelTest {
 
     private val repo = FakeUserRepository()
     private val viewModels = mutableListOf<EmailEntryViewModel>()
+    private val testDispatcher = StandardTestDispatcher()
     private lateinit var context: Context
 
     @Before
     fun setUp() {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
+        Dispatchers.setMain(testDispatcher)
         context = ApplicationProvider.getApplicationContext()
     }
 
@@ -67,7 +69,7 @@ class EmailEntryViewModelTest {
             .also { viewModels += it }
 
     @Test
-    fun `connect timeout shows human readable message without technical details`() = runTest {
+    fun `connect timeout shows human readable message without technical details`() = runTest(testDispatcher) {
         repo.failSyncWith = ConnectTimeoutException(
             "Connect timeout has expired [url=http://10.0.2.2:8081/api/v1/user, connect_timeout=30000 ms]",
             null,
@@ -75,6 +77,7 @@ class EmailEntryViewModelTest {
         val viewModel = createViewModel()
         viewModel.onEmailChange("user@example.com")
         viewModel.submit {}
+        advanceUntilIdle()
 
         val state = viewModel.state.value
         assertFalse(state.isSubmitting)
@@ -82,11 +85,12 @@ class EmailEntryViewModelTest {
     }
 
     @Test
-    fun `io failure shows network message`() = runTest {
+    fun `io failure shows network message`() = runTest(testDispatcher) {
         repo.failSyncWith = IOException("Connection refused")
         val viewModel = createViewModel()
         viewModel.onEmailChange("user@example.com")
         viewModel.submit {}
+        advanceUntilIdle()
 
         assertEquals(
             R.string.error_login_network,
@@ -95,11 +99,12 @@ class EmailEntryViewModelTest {
     }
 
     @Test
-    fun `unexpected failure does not leak technical details`() = runTest {
+    fun `unexpected failure does not leak technical details`() = runTest(testDispatcher) {
         repo.failSyncWith = IllegalStateException("boom http://10.0.2.2:8081/api/v1/user")
         val viewModel = createViewModel()
         viewModel.onEmailChange("user@example.com")
         viewModel.submit {}
+        advanceUntilIdle()
 
         val res = viewModel.state.value.errorMessageRes
         assertEquals(R.string.error_login_failed, res)
@@ -107,21 +112,23 @@ class EmailEntryViewModelTest {
     }
 
     @Test
-    fun `client error shows login failure message`() = runTest {
+    fun `client error shows login failure message`() = runTest(testDispatcher) {
         repo.failSyncWith = httpError(HttpStatusCode.BadRequest)
         val viewModel = createViewModel()
         viewModel.onEmailChange("user@example.com")
         viewModel.submit {}
+        advanceUntilIdle()
 
         assertEquals(R.string.error_login_failed, viewModel.state.value.errorMessageRes)
     }
 
     @Test
-    fun `server error shows server unavailable message`() = runTest {
+    fun `server error shows server unavailable message`() = runTest(testDispatcher) {
         repo.failSyncWith = httpError(HttpStatusCode.InternalServerError)
         val viewModel = createViewModel()
         viewModel.onEmailChange("user@example.com")
         viewModel.submit {}
+        advanceUntilIdle()
 
         assertEquals(R.string.error_server_unavailable, viewModel.state.value.errorMessageRes)
     }

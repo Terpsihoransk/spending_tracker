@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">Spending Tracker</string>
-    <string name="sync_status_offline">Нет связи с сервером</string>
     <string name="sync_status_syncing">Данные синхронизируются</string>
     <string name="spending_pending_sync">Не синхронизировано</string>
     <string name="spending_syncing">Синхронизируется…</string>

@@ -3,6 +3,7 @@ package spending.tracker.android.presentation.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -26,13 +27,17 @@ fun AppNavHost(
     modifier: Modifier = Modifier,
 ) {
     val session: SessionManager = koinInject()
-    val currentEmail by session.emailFlow.collectAsState(initial = "")
+    val currentEmail by session.emailFlow.collectAsState(initial = null)
 
-    // Динамический стартовый экран на основе сохранённой сессии
-    val startDestination = if (currentEmail.isNotEmpty()) {
-        Destination.Spendings.route
-    } else {
-        Destination.EmailEntry.route
+    // Ждём первое значение сессии, иначе startDestination сменится после
+    // загрузки DataStore и сбросит восстановленную после поворота вкладку.
+    val email = currentEmail ?: return
+    val startDestination = rememberSaveable {
+        if (email.isNotEmpty()) {
+            Destination.Spendings.route
+        } else {
+            Destination.EmailEntry.route
+        }
     }
 
     NavHost(

@@ -16,6 +16,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import spending.tracker.android.R
+import spending.tracker.android.domain.model.Spending
 import spending.tracker.android.domain.usecase.AddCategoryUseCase
 import spending.tracker.android.domain.usecase.AddSpendingUseCase
 import spending.tracker.android.domain.usecase.AddSubCategoryUseCase
@@ -30,6 +31,8 @@ import spending.tracker.android.fakes.FakeCategoryRepository
 import spending.tracker.android.fakes.FakeSpendingRepository
 import spending.tracker.android.fakes.FakeUserRepository
 import java.io.IOException
+import java.math.BigDecimal
+import java.time.LocalDate
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AddSpendingViewModelTest {
@@ -54,8 +57,8 @@ class AddSpendingViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun createViewModel(): AddSpendingViewModel = AddSpendingViewModel(
-        spendingId = null,
+    private fun createViewModel(spendingId: Long? = null): AddSpendingViewModel = AddSpendingViewModel(
+        spendingId = spendingId,
         observeCurrentUser = ObserveCurrentUserUseCase(userRepo),
         observeCategories = ObserveCategoriesUseCase(categoryRepo),
         observeSubCategories = ObserveSubCategoriesUseCase(categoryRepo),
@@ -100,6 +103,41 @@ class AddSpendingViewModelTest {
         val state = vm.state.first { it.errorMessageRes != null }
 
         assertEquals(R.string.error_fill_amount_and_category, state.errorMessageRes)
+        collector.cancel()
+    }
+
+    @Test
+    fun `edit preload refreshes subcategories of selected category`() = runTest {
+        userRepo.syncUser(email)
+        val category = categoryRepo.addCategory(email, "Food").getOrThrow()
+        val subCategory = categoryRepo.addSubCategory(email, category.id, "Lunch").getOrThrow()
+        spendingRepo.seed(
+            email,
+            listOf(
+                Spending(
+                    id = 1L,
+                    amount = BigDecimal("150.00"),
+                    categoryId = category.id,
+                    categoryName = category.name,
+                    subCategoryId = subCategory.id,
+                    subCategoryName = subCategory.name,
+                    date = LocalDate.of(2025, 1, 1),
+                    description = null,
+                    userEmail = email,
+                )
+            ),
+        )
+
+        val vm = createViewModel(spendingId = 1L)
+        val collector = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            vm.state.collect {}
+        }
+        runCurrent()
+
+        val state = vm.state.value
+        assertEquals(1, categoryRepo.refreshSubCategoriesCalls)
+        assertEquals(subCategory.id, state.selectedSubCategoryId)
+        assertEquals(listOf(subCategory.name), state.subCategories.map { it.name })
         collector.cancel()
     }
 }

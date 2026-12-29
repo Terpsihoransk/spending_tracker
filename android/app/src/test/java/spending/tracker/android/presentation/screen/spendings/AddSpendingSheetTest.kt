@@ -1,8 +1,11 @@
 package spending.tracker.android.presentation.screen.spendings
 
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
 import kotlinx.coroutines.runBlocking
@@ -140,8 +143,11 @@ class AddSpendingSheetTest {
         }
 
         // «Удалить» есть и в шите, и в диалоге подтверждения; подтверждаем именно в диалоге.
-        composeRule.onAllNodes(hasText("Удалить"))[1]
-            .performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onNode(
+            hasText("Удалить") and
+                hasAnyAncestor(isDialog()) and
+                hasAnyAncestor(hasAnyDescendant(hasText("Удалить расход?")))
+        ).performSemanticsAction(SemanticsActions.OnClick)
 
         composeRule.waitUntil(5_000) { spendingRepo.deleteCalls == 1 }
         assertEquals(1, spendingRepo.deleteCalls)
