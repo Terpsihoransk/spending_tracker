@@ -9,8 +9,8 @@
 ## Архитектура
 
 - **Domain**: Бизнес-логика и модели.
-- **Data**: Room (локальный кэш) + Ktor (REST API).
-- **Presentation**: Jetpack Compose + MVVM.
+- **Data**: Room (локальный кэш) + Ktor (REST API); расходы сохраняются офлайн-first и выгружаются очередью pending-записей (`SyncManager`, `clientId` для идемпотентности).
+- **Presentation**: Jetpack Compose + MVVM; общий баннер состояния связи и синхронизации в `MainActivity`.
 - **DI**: Koin.
 
 ## Технологии

@@ -124,7 +124,7 @@ cd android
 
 Для сборки нужен `android/app/google-services.json` (Firebase). В git он не хранится и указан в `.gitignore`, CI восстанавливает его из секрета репозитория `GOOGLE_SERVICES_JSON`. Ключ из ранее закоммиченного файла желательно отозвать или заменить в Google Cloud Console — подробности в [`documentation/history/google-services-key.md`](documentation/history/google-services-key.md).
 
-Запуск в эмуляторе — в [`android/documentation/how_start_app.md`](android/documentation/how_start_app.md), команды и правила Android — в [`android/AGENTS.md`](android/AGENTS.md).
+Новые расходы сохраняются офлайн-first: запись сразу попадает в Room и отправляется на бэкенд фоновой синхронизацией (`clientId` защищает от дублей), а общий баннер показывает «Нет связи с сервером» / «Данные синхронизируются». Запуск в эмуляторе и сценарий офлайн-синхронизации — в [`android/documentation/how_start_app.md`](android/documentation/how_start_app.md), команды и правила Android — в [`android/AGENTS.md`](android/AGENTS.md).
 
 ### Миграции БД
 
@@ -132,7 +132,7 @@ cd android
 
 В `backend/pom.xml` подключён стартер `spring-boot-starter-liquibase`, прямой зависимости `liquibase-core` нет: `liquibase-core` 5.0.2 приходит транзитивно через `spring-boot-liquibase` 4.0.4.
 
-Changelog — `backend/src/main/resources/db/changelog/db.changelog-master.xml`, файлы лежат в `mvp1/`: V1–V4 создают таблицы `users`, `categories`, `subcategories`, `spendings`, V5 удаляет колонку `users.google_sheets_id` (если колонки нет — changeset помечается `MARK_RAN`). В V1–V4 `createSequence` идёт перед `addDefaultValue` и добавлены `validCheckSum` старых контрольных сумм, чтобы существующие записи в `DATABASECHANGELOG` проходили валидацию.
+Changelog — `backend/src/main/resources/db/changelog/db.changelog-master.xml`, файлы лежат в `mvp1/`: V1–V4 создают таблицы `users`, `categories`, `subcategories`, `spendings`, V5 удаляет колонку `users.google_sheets_id` (если колонки нет — changeset помечается `MARK_RAN`), V6 добавляет `spendings.client_id` и уникальный индекс `idx_spendings_user_client_id` по `(user_id, client_id)` для идемпотентной повторной отправки офлайн-расходов. В V1–V4 `createSequence` идёт перед `addDefaultValue` и добавлены `validCheckSum` старых контрольных сумм, чтобы существующие записи в `DATABASECHANGELOG` проходили валидацию.
 
 В тестах Liquibase отключён (`application-test.yml`), схему создаёт Hibernate в H2 in-memory (`ddl-auto: create-drop`).
 
@@ -175,7 +175,7 @@ Changelog — `backend/src/main/resources/db/changelog/db.changelog-master.xml`,
 | SubCategory | DELETE | `/api/v1/subcategories/{id}` | Удалить подкатегорию |
 | Spending | GET | `/api/v1/spending` | Получить расходы |
 | Spending | GET | `/api/v1/spending/{id}` | Получить расход по id |
-| Spending | POST | `/api/v1/spending` | Создать расход |
+| Spending | POST | `/api/v1/spending` | Создать расход (повтор с тем же `clientId` возвращает существующую запись) |
 | Spending | PUT | `/api/v1/spending/{id}` | Обновить расход |
 | Spending | DELETE | `/api/v1/spending/{id}` | Удалить расход |
 
